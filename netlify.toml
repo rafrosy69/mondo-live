@@ -1,0 +1,24 @@
+# MONDO LIVE su Netlify
+# public/  → sito statico   |   netlify/functions/ → il "cervello" (ex news_server.py, in JS)
+
+[build]
+  publish = "public"
+  # Nessuna dipendenza da installare: le funzioni usano solo fetch e regex.
+  # La build rigenera le pagine PRERENDERIZZATE (blocchi SEO + riepiloghi) con le notizie
+  # del momento: così l'HTML che leggono i crawler non invecchia fra una deploy e l'altra.
+  # Il "|| true" è voluto: se i feed sono lenti la deploy passa comunque e pubblica la copia
+  # già committata in public/, invece di fallire.
+  command = "node build-riepilogo.mjs && node build-seo.mjs || true"
+
+[functions]
+  directory = "netlify/functions"
+
+# La versione di Node: va qui (documentato), NON dentro [functions],
+# dove le chiavi sono interpretate come pattern per-singola-funzione.
+[build.environment]
+  NODE_VERSION = "22"
+
+# Cache e sicurezza: vivono in public/_headers, NON qui.
+# Motivo: un deploy "solo file" (netlify deploy senza --build, o trascinamento nella
+# dashboard) non legge le sezioni [[headers]] di netlify.toml, mentre legge sempre il
+# file _headers nella cartella pubblicata. Unica fonte di verità, vale in entrambi i modi.

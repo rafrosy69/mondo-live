@@ -1,0 +1,16 @@
+{
+  "name": "mondo-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agregatore di notizie reali (ANSA, BBC, Euronews, Carbon Brief) con reader dell'articolo integrale e refresh ogni 20 minuti.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "python3 news_server.py",
+    "check": "./check-deploy.sh",
+    "sync": "./sync.sh",
+    "setup": "./primi-passi.sh verifica"
+  }
+}

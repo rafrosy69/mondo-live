@@ -1,0 +1,16 @@
+# Generato da netlify.toml: tieni allineati i due file se cambi qualcosa.
+# L'HTML cambia ogni 20 minuti → cache brevissima.
+/index.html
+  Cache-Control: public, max-age=60, must-revalidate
+/
+  Cache-Control: public, max-age=60, must-revalidate
+
+# Le notizie non si devono mai "incastrare" nella cache
+/api/*
+  Cache-Control: no-store
+
+# Header di sicurezza su tutto
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer-when-downgrade
+  Permissions-Policy: geolocation=(), microphone=(), camera=()

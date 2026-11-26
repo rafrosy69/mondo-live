@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>MONDO LIVE — Notizie vere dal mondo, aggiornate ogni 20 minuti</title>
+<meta name="description" content="Agregatore di notizie reali da ANSA, BBC, Euronews, Carbon Brief. Diviso per sezioni, con articolo integrale leggibile e aggiornamento automatico ogni 20 minuti.">
+<meta name="theme-color" content="#05070d">
+<!--SEO:BEGIN-->
+<!--SEO:END-->
+<style>
+:root{
+  --bg:#05070d; --card:#0f1424; --card2:#121a30;
+  --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.14);
+  --text:#f1f5f9; --muted:#94a3b8; --muted2:#64748b;
+  --cyan:#00e5ff; --violet:#8b5cf6; --magenta:#ec4899; --amber:#f59e0b;
+  --red:#ef4444; --green:#10b981; --blue:#3b82f6; --orange:#f97316;
+  --pink:#ec4899; --teal:#14b8a6; --yellow:#eab308; --lime:#84cc16;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+::selection{background:var(--cyan);color:#000}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#0a0e1a}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:#334155}
+
+.bg-fx{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 500px at 15% -10%, rgba(0,229,255,.14), transparent 60%),
+  radial-gradient(800px 500px at 90% 0%, rgba(139,92,246,.16), transparent 60%),
+  radial-gradient(700px 600px at 50% 110%, rgba(236,72,153,.10), transparent 60%),
+  linear-gradient(180deg,#05070d 0%,#070b16 50%,#05070d 100%)}
+.bg-grid{position:fixed;inset:0;z-index:-1;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 40%,transparent 100%)}
+
+/* TOPBAR */
+.topbar{border-bottom:1px solid var(--border);background:rgba(5,7,13,.78);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+.topbar-inner{max-width:1280px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.live-dot{display:inline-flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.12em;color:#fff;font-size:11px}
+.live-dot i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.sep{width:1px;height:16px;background:var(--border2)}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);color:var(--cyan);padding:5px 11px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill b{color:#fff}
+.pill.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber)}
+
+/* HEADER */
+.header{max-width:1280px;margin:0 auto;padding:20px 20px 12px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:13px}
+.logo-mark{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--magenta));display:grid;place-items:center;font-weight:900;font-size:24px;color:#fff;box-shadow:0 10px 30px rgba(139,92,246,.45);position:relative;overflow:hidden}
+.logo-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.5s infinite}
+@keyframes shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.logo h1{font-size:30px;line-height:.95;letter-spacing:-.02em;font-weight:900}
+.logo h1 span{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo p{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px;font-weight:700}
+.search{flex:1;min-width:230px;max-width:520px;margin-left:auto;position:relative}
+.search input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:99px;padding:12px 18px 12px 44px;color:var(--text);font-size:14px;outline:none;transition:.2s}
+.search input:focus{border-color:rgba(0,229,255,.5);box-shadow:0 0 0 4px rgba(0,229,255,.08)}
+.search input::placeholder{color:var(--muted2)}
+.search>svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.6}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border:none;padding:12px 20px;border-radius:99px;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,229,255,.25);transition:.2s;white-space:nowrap}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(139,92,246,.4)}
+.btn-ghost{border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--text);padding:11px 16px;border-radius:99px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:.2s;white-space:nowrap}
+.btn-ghost:hover{border-color:rgba(0,229,255,.6);color:var(--cyan);background:rgba(0,229,255,.07)}
+.btn-ghost i{font-style:normal}
+.btn-primary:disabled{opacity:.6;cursor:progress}
+.btn-primary.spinning svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TICKER */
+.ticker-wrap{max-width:1280px;margin:4px auto 0;padding:0 20px}
+.ticker{display:flex;align-items:stretch;background:linear-gradient(90deg,rgba(239,68,68,.14),rgba(245,158,11,.08));border:1px solid rgba(239,68,68,.25);border-radius:14px;overflow:hidden}
+.ticker-label{background:var(--red);color:#fff;font-weight:900;letter-spacing:.1em;font-size:11px;display:flex;align-items:center;padding:0 15px;gap:7px;flex-shrink:0}
+.ticker-label i{width:7px;height:7px;background:#fff;border-radius:50%;animation:pulse 1.2s infinite}
+.ticker-track{overflow:hidden;flex:1;display:flex;align-items:center}
+.ticker-inner{display:flex;gap:44px;white-space:nowrap;padding:11px 0;animation:marquee 60s linear infinite;font-size:13.5px;font-weight:600;color:#e2e8f0}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-inner span{cursor:pointer}.ticker-inner span:hover{color:var(--cyan)}
+.ticker-inner span b{color:var(--amber)}
+
+/* NAV */
+.nav{max-width:1280px;margin:16px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav button{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 15px;border-radius:99px;font-weight:700;font-size:13px;transition:.2s;display:inline-flex;align-items:center;gap:7px}
+.nav button:hover{color:#fff;border-color:var(--border2);transform:translateY(-1px)}
+.nav button.active{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(0,229,255,.25)}
+.nav .dot{width:8px;height:8px;border-radius:50%}
+.nav .n{font-size:11px;color:var(--muted2);font-weight:800}
+.nav button.active .n{color:rgba(255,255,255,.75)}
+.nav-meta{margin-left:auto;font-size:12.5px;color:var(--muted2);font-weight:600}
+
+/* LAYOUT */
+.wrap{max-width:1280px;margin:0 auto;padding:18px 20px 0;display:grid;grid-template-columns:1fr 336px;gap:22px;align-items:start}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:20px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero-main,.hero-card{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);display:flex;flex-direction:column;justify-content:flex-end;padding:22px;isolation:isolate;cursor:pointer;transition:.25s}
+.hero-main{min-height:392px;padding:26px}
+.hero-card{min-height:186px}
+.hero-main:hover,.hero-card:hover{border-color:rgba(0,229,255,.4);transform:translateY(-3px)}
+.hero-main::after,.hero-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,7,13,.15) 20%,rgba(5,7,13,.94) 100%)}
+.hero-main::before,.hero-card::before{content:"";position:absolute;inset:0;z-index:-2;background:#141c33 radial-gradient(120% 90% at 20% 10%,#1b3a63,transparent 60%),radial-gradient(120% 90% at 90% 20%,#4a1150,transparent 60%)}
+.hero-thumb{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.55;transition:.4s}
+.hero-main:hover .hero-thumb{opacity:.7;transform:scale(1.03)}
+.hero-side{display:flex;flex-direction:column;gap:14px}
+.hero-main h2{font-size:clamp(22px,3.2vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:900}
+.hero-card h3{font-size:17px;line-height:1.22;font-weight:800}
+.hero-main p{color:#cbd5e1;margin-top:9px;font-size:14.5px;max-width:620px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:99px;width:fit-content;margin-bottom:11px}
+.badge.mondo{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.4)}
+.badge.italia{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.38)}
+.badge.campania{background:rgba(132,204,22,.18);color:#d9f99d;border:1px solid rgba(132,204,22,.38)}
+.badge.politica{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.badge.economia{background:rgba(20,184,166,.18);color:#5eead4;border:1px solid rgba(20,184,166,.4)}
+.badge.tecnologia{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.42)}
+.badge.sport{background:rgba(249,115,22,.18);color:#fdba74;border:1px solid rgba(249,115,22,.4)}
+.badge.cultura{background:rgba(236,72,153,.18);color:#f9a8d4;border:1px solid rgba(236,72,153,.4)}
+.badge.scienza{background:rgba(0,229,255,.14);color:#67e8f9;border:1px solid rgba(0,229,255,.36)}
+.badge.clima{background:rgba(234,179,8,.16);color:#fde047;border:1px solid rgba(234,179,8,.36)}
+.badge.demo{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.35)}
+.lang{font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid var(--border2);color:#e2e8f0}
+.meta{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--muted);font-weight:700;flex-wrap:wrap}
+.meta .src{color:#fff;background:rgba(255,255,255,.08);padding:3px 9px;border-radius:99px;border:1px solid var(--border)}
+.hint-cta{margin-top:11px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);opacity:0;transform:translateY(4px);transition:.25s}
+.hero-main:hover .hint-cta,.hero-card:hover .hint-cta,.card:hover .hint-cta{opacity:1;transform:translateY(0)}
+
+/* SECTION TITLE */
+.sec-title{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.sec-title h2{font-size:19px;font-weight:900;letter-spacing:-.01em}
+.sec-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent)}
+.sec-title .count{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:4px 10px;border-radius:99px;font-weight:700}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);transition:.25s;position:relative;overflow:hidden;animation:fadeUp .45s both;display:flex;flex-direction:column;cursor:pointer}
+.card:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.35);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));opacity:0;transition:.25s;z-index:3}
+.card:hover::before{opacity:1}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.card-img{height:150px;width:100%;object-fit:cover;filter:saturate(1.05) contrast(1.02);background:#131b30}
+.card-body{padding:16px 18px 15px;display:flex;flex-direction:column;flex:1}
+.card h3{font-size:16.5px;line-height:1.28;font-weight:800;letter-spacing:-.01em;margin:2px 0 8px}
+.card p{color:var(--muted);font-size:13px;line-height:1.55;flex:1}
+.card .meta{margin-top:12px}
+.card .open{position:absolute;top:12px;right:12px;z-index:4;background:rgba(5,7,13,.7);backdrop-filter:blur(6px);border:1px solid var(--border2);color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:99px;opacity:0;transform:translateY(-4px);transition:.2s;display:inline-flex;gap:6px;align-items:center}
+.card:hover .open{opacity:1;transform:translateY(0)}
+.card:hover .open:hover{background:var(--cyan);color:#001018;border-color:var(--cyan)}
+.card.readed{border-color:rgba(16,185,129,.35)}
+.card.readed h3::after{content:" ✓";color:var(--green)}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:14px;position:sticky;top:60px}
+@media(max-width:1000px){.sidebar{position:static}}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.panel h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.panel h3::after{content:"";flex:1;height:1px;background:var(--border)}
+.ring{width:148px;height:148px;margin:2px auto 0;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:rgba(255,255,255,.08)}
+.ring .prog{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center b{font-size:31px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.ring-center span{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-top:5px}
+.panel p.small{color:var(--muted);font-size:12.5px;margin-top:12px;text-align:center}
+.progress{height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));transition:width 1s linear}
+.last-upd{font-size:11.5px;color:var(--muted2);margin-top:9px;text-align:center}
+.src-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.src-list li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:11px;font-size:13px;cursor:pointer;transition:.18s}
+.src-list li:hover{background:rgba(255,255,255,.05)}
+.src-list li.active{background:linear-gradient(90deg,rgba(0,229,255,.12),transparent);box-shadow:inset 2px 0 0 var(--cyan)}
+.src-list .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.src-list b{font-weight:700;flex:1}
+.src-list span{color:var(--muted2);font-weight:800;font-size:11.5px}
+.feedbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);font-weight:700}
+.feedbar .ok{color:var(--green)}
+.meteo{display:flex;align-items:center;gap:14px}
+.meteo .temp{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.meteo p{color:var(--muted);font-size:12.5px;margin-top:6px}
+.meteo .icon{margin-left:auto;font-size:36px}
+.mdays{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+.mdays div{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:8px;text-align:center;font-size:11px;color:var(--muted);font-weight:700}
+.mdays b{display:block;color:#fff;font-size:12.5px;margin-top:3px}
+
+/* READER */
+.reader{position:fixed;inset:0;z-index:200;display:none}
+.reader.open{display:block}
+.reader-overlay{position:absolute;inset:0;background:rgba(3,5,10,.8);backdrop-filter:blur(9px);opacity:0;transition:opacity .3s}
+.reader.open .reader-overlay{opacity:1}
+.reader-panel{position:absolute;top:0;right:0;bottom:0;width:min(800px,100%);background:linear-gradient(180deg,#0b1120,#070b16 60%,#05070d);border-left:1px solid var(--border2);box-shadow:-30px 0 90px rgba(0,0,0,.7);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .38s cubic-bezier(.22,.9,.3,1)}
+.reader.open .reader-panel{transform:translateX(0)}
+.reader-progress{position:absolute;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));z-index:6}
+.reader-head{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border);background:rgba(10,14,26,.94);backdrop-filter:blur(12px);flex-shrink:0}
+.reader-head .kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.reader-tools{margin-left:auto;display:flex;align-items:center;gap:7px}
+.fb{background:var(--card);border:1px solid var(--border);color:var(--muted);min-width:32px;height:32px;padding:0 9px;border-radius:10px;font-weight:900;font-size:12.5px;transition:.2s;display:grid;place-items:center}
+.fb:hover{color:#fff;border-color:var(--border2);background:var(--card2)}
+.btn-close{background:rgba(255,255,255,.06);border:1px solid var(--border2);color:#fff;width:34px;height:34px;border-radius:10px;font-size:16px;display:grid;place-items:center;transition:.2s}
+.btn-close:hover{background:var(--red);border-color:var(--red);transform:rotate(90deg)}
+.reader-body{flex:1;overflow-y:auto;padding:0 0 40px}
+.reader-hero{position:relative;padding:26px 38px 22px;border-bottom:1px solid var(--border);overflow:hidden}
+.reader-hero .hero-thumb{opacity:.28;position:absolute;inset:0;height:100%;z-index:-2}
+.reader-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(600px 240px at 12% 0%,rgba(0,229,255,.2),transparent 60%),radial-gradient(500px 240px at 90% 10%,rgba(236,72,153,.18),transparent 60%),linear-gradient(160deg,#101c36,#1a1032 60%,#250a2c)}
+.reader-hero h2{font-size:clamp(22px,3vw,30px);line-height:1.14;letter-spacing:-.02em;font-weight:900;margin-top:10px}
+.reader-hero .sub{color:#cbd5e1;font-size:15px;line-height:1.6;margin-top:11px;font-weight:500}
+.reader-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--muted);font-weight:700}
+.reader-meta .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;font-size:11px;font-weight:900;color:#001018}
+.reader-img{width:100%;max-height:330px;object-fit:cover;border-bottom:1px solid var(--border)}
+.reader-text{padding:22px 38px 0;font-size:var(--rdsize,17px);line-height:1.76;color:#dbe4f0;transition:font-size .2s}
+.reader-text p{margin-bottom:17px}
+.reader-text p:first-of-type::first-letter{float:left;font-size:3em;line-height:.82;font-weight:900;padding:6px 9px 0 0;background:linear-gradient(180deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.reader-tags{display:flex;gap:8px;flex-wrap:wrap;padding:6px 38px 0}
+.reader-tags span{font-size:11.5px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--border);padding:5px 11px;border-radius:99px}
+.reader-actions{display:flex;gap:10px;flex-wrap:wrap;padding:22px 38px 0;margin-top:18px;border-top:1px solid var(--border)}
+.ra-btn{flex:1;min-width:170px;text-align:center;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border:none;padding:13px 16px;border-radius:13px;font-weight:900;font-size:13.5px;transition:.2s;box-shadow:0 10px 26px rgba(0,229,255,.22);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ra-btn:hover{transform:translateY(-2px)}
+.ra-btn.ghost{background:var(--card);border:1px solid var(--border2);color:var(--text);box-shadow:none}
+.ra-btn.ghost:hover{border-color:var(--cyan);color:#fff}
+.reader-note{margin:18px 38px 0;padding:12px 15px;border-radius:13px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);color:#fcd9a0;font-size:12.5px;font-weight:600}
+.reader-rel{padding:26px 38px 0}
+.reader-rel h4{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.reader-rel h4::after{content:"";flex:1;height:1px;background:var(--border)}
+.reader-rel a{display:flex;gap:11px;padding:12px;border:1px solid var(--border);border-radius:14px;margin-bottom:9px;transition:.2s;background:var(--card)}
+.reader-rel a:hover{border-color:rgba(0,229,255,.4);transform:translateX(4px);background:var(--card2)}
+.reader-rel b{font-size:13.5px;line-height:1.35;font-weight:800}
+.reader-rel i{font-style:normal;font-size:11px;color:var(--muted);display:block;margin-top:4px;font-weight:700}
+.reader-rel .rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.reader-loading{padding:40px 38px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px}
+.spinner{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:var(--cyan);animation:spin .9s linear infinite}
+@media(max-width:640px){.reader-hero,.reader-text,.reader-tags,.reader-actions,.reader-rel,.reader-note{padding-left:18px;padding-right:18px}.reader-note{margin-left:18px;margin-right:18px}.reader-panel{border-left:none}}
+
+/* SKELETON / MISC */
+.skeleton{pointer-events:none}
+.sk{height:13px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.06) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:#0f172a;border:1px solid rgba(0,229,255,.4);color:#fff;padding:13px 20px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 16px 40px rgba(0,0,0,.6);z-index:300;transition:.4s cubic-bezier(.2,.9,.3,1.2);display:flex;gap:9px;align-items:center;opacity:0;max-width:90vw}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);flex-shrink:0}
+.empty{text-align:center;padding:46px 20px;color:var(--muted)}
+.empty b{color:#fff;font-size:17px;display:block;margin-bottom:6px}
+footer{border-top:1px solid var(--border);margin-top:28px;background:rgba(5,7,13,.6)}
+.footer-inner{max-width:1280px;margin:0 auto;padding:24px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12.5px}
+.footer-inner b{color:#fff}
+@media(max-width:660px){
+  .logo h1{font-size:23px}.logo-mark{width:44px;height:44px;font-size:20px}
+  .search{order:3;max-width:none;margin-left:0}
+  .topbar-inner{font-size:11.5px}.nav-meta{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div><div class="bg-grid"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="live-dot"><i></i> LIVE</span>
+    <span class="sep"></span>
+    <span id="dateStr">—</span>
+    <span class="sep"></span>
+    <span>🕐 <b id="clock" style="color:#fff;font-variant-numeric:tabular-nums">--:--:--</b></span>
+    <div class="right">
+      <span id="weatherPill" class="pill" style="background:rgba(255,255,255,.04);border-color:var(--border);color:var(--muted)">…</span>
+      <span class="pill" id="countPill">⏳ Aggiornamento tra <b id="countdownTop">20:00</b></span>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <a class="logo" href="/">
+    <div class="logo-mark">M</div>
+    <div>
+      <h1>MONDO <span>LIVE</span></h1>
+      <p>Notizie vere · ANSA · BBC · Euronews</p>
+    </div>
+  </a>
+  <div class="search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="searchInput" type="text" placeholder="Cerca tra le notizie reali: paese, nome, tema…">
+  </div>
+  <a class="btn-ghost" href="/riepilogo/" title="Dieci righe scritte da noi su cosa è successo oggi">
+    <i>🗒</i> Riepilogo del giorno
+  </a>
+  <button class="btn-primary" id="refreshBtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    Aggiorna ora
+  </button>
+</header>
+
+<div id="ssr" class="ssr">
+<!--SSR:BEGIN-->
+<!--SSR:END-->
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-label"><i></i> ULTIM'ORA</div>
+    <div class="ticker-track"><div class="ticker-inner" id="tickerInner"></div></div>
+  </div>
+</div>
+
+<nav class="nav" id="nav"></nav>
+
+<div class="wrap">
+  <main>
+    <section class="hero" id="hero"></section>
+    <div class="sec-title">
+      <h2 id="gridTitle">Ultime notizie</h2>
+      <div class="line"></div>
+      <span class="count" id="gridCount"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none"><b>Nessuna notizia trovata</b>Cambia parola chiave o sezione.</div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="panel">
+      <h3>🔄 Aggiorna ogni 20 min</h3>
+      <div class="ring">
+        <svg width="148" height="148" viewBox="0 0 150 150">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00e5ff"/><stop offset="55%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle class="track" cx="75" cy="75" r="66" fill="none" stroke-width="9"/>
+          <circle class="prog" id="ringProg" cx="75" cy="75" r="66" fill="none" stroke-width="9" stroke-dasharray="414.7" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-center"><b id="countdownBig">20:00</b><span>al prossimo update</span></div>
+      </div>
+      <p class="small">Il server scarica i feed alle 22 testate e il sito si rinnova da solo.</p>
+      <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+      <div class="last-upd" id="lastUpd">In caricamento…</div>
+    </div>
+
+    <div class="panel">
+      <h3>🗂 Sezioni e fonti</h3>
+      <ul class="src-list" id="srcList"></ul>
+      <div class="feedbar" id="feedBar">— feed</div>
+    </div>
+
+    <div class="panel">
+      <h3>🌦 Meteo · Salerno</h3>
+      <div id="meteoBox" class="meteo"><div><div class="temp">—</div><p>carico i dati reali…</p></div></div>
+      <div class="mdays" id="meteoDays"></div>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span><b>MONDO LIVE</b> · notizie reali da feed RSS ufficiali</span>
+    <span style="margin-left:auto">Testi e immagini sono delle testate citate · ogni scheda rimanda all'articolo originale</span>
+  </div>
+</footer>
+
+<!-- READER -->
+<div class="reader" id="reader" aria-modal="true" role="dialog">
+  <div class="reader-overlay" id="rdOverlay"></div>
+  <div class="reader-panel">
+    <div class="reader-progress" id="rdProgress"></div>
+    <div class="reader-head">
+      <span class="kicker" id="rdKicker">Articolo</span>
+      <div class="reader-tools">
+        <button class="fb" id="rdFontDown" title="Testo più piccolo">A−</button>
+        <button class="fb" id="rdFontUp" title="Testo più grande">A+</button>
+        <button class="fb" id="rdTts" title="Ascolta l'articolo">🔊</button>
+        <button class="btn-close" id="rdClose" title="Chiudi (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="reader-body" id="rdBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i></i><span id="toastText">—</span></div>
+
+<script>
+window.imgFallback = imgFallback;
+
+/* =================== STATO =================== */
+const CATS = {mondo:"Mondo",italia:"Italia",campania:"Campania",politica:"Politica",economia:"Economia",
+              tecnologia:"Tecnologia",sport:"Sport",cultura:"Cultura",scienza:"Scienza",clima:"Clima",demo:"Archivio"};
+const CATCOLOR = {mondo:"#3b82f6",italia:"#10b981",campania:"#84cc16",politica:"#ef4444",economia:"#14b8a6",
+                  tecnologia:"#8b5cf6",sport:"#f97316",cultura:"#ec4899",scienza:"#00e5ff",clima:"#eab308",demo:"#94a3b8"};
+const INTERVAL_MS = 20 * 60 * 1000;
+const $ = id => document.getElementById(id);
+
+let NEWS = [], meta = {feeds_ok:0, feeds_total:0, sources:[], generated:0};
+let activeCat = "tutte", query = "";
+let nextUpdate = Date.now() + INTERVAL_MS, lastUpdateTime = Date.now();
+let isRefreshing = false, liveMode = null, artCache = new Map();
+
+/* =================== UTIL =================== */
+function d_ts(){ return meta.generated ? Math.round(meta.generated * 1000) : Date.now(); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function timeAgo(m){
+  m = Math.max(0, Math.round(m));
+  if (m < 1) return "Adesso";
+  if (m < 60) return m + " min fa";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + (h === 1 ? " ora fa" : " ore fa");
+  const d = Math.floor(h / 24);
+  return d + (d === 1 ? " giorno fa" : " giorni fa");
+}
+function readMin(chars){ return Math.max(1, Math.round((chars || 1400) / 1000)); }
+function thumb(it){
+  if (!it.img) return "";
+  return meta.imgProxy ? "/api/img?url=" + encodeURIComponent(it.img) : it.img;
+}
+/** Hotlink bloccato o immagine morta: riprova dal proxy, altrimenti lascia il gradiente. */
+function imgFallback(el){
+  if (el.dataset.tried || !el.dataset.src) { el.remove(); return; }
+  el.dataset.tried = "1";
+  el.src = "/api/img?url=" + encodeURIComponent(el.dataset.src);
+  el.addEventListener("error", () => el.remove(), { once: true });
+}
+function badgeHTML(cat, lang){
+  return badgeCSS(cat) + (lang === "en" ? ' <span class="lang">EN</span>' : "");
+}
+function badgeCSS(cat){ return `<span class="badge ${CATS[cat] ? cat : "demo"}">${CATS[cat] || cat}</span>`; }
+
+/* =================== API =================== */
+async function api(path){
+  const r = await fetch(path, {cache: "no-store"});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function loadNews(force){
+  try{
+    const d = await api("/api/news" + (force ? "?fresh=1" : ""));
+    if (!d.items || !d.items.length) throw new Error("feed vuoto");
+    liveMode = true;
+    NEWS = d.items.map(x => ({...x, demo: false}));
+    meta = {feeds_ok: d.feeds_ok, feeds_total: d.feeds_total, sources: d.sources || [],
+            generated: d.generated, counts: d.counts || {}, errors: d.errors || [],
+            imgProxy: d.img_proxy !== false, intervalMin: d.interval_min || 20};
+    $("countPill").className = "pill";
+    $("countPill").innerHTML = "⏳ Aggiornamento tra <b id='countdownTop'>20:00</b>";
+  }catch(e){
+    liveMode = false;
+    NEWS = DEMO.slice();
+    meta = {feeds_ok: 0, feeds_total: 0, sources: ["archivio locale"], generated: Date.now()/1000, counts:{}, errors: [], imgProxy: false};
+    $("countPill").className = "pill warn";
+    $("countPill").innerHTML = "⚠️ Demo offline — <b id='countdownTop'>20:00</b>";
+  }
+  lastUpdateTime = d_ts();
+  // se il server pubblica a cicli fissi, allinea il conto alla rovescia al suo orologio
+  const cadence = (meta.intervalMin || INTERVAL_MS / 60000) * 60000;
+  const due = liveMode && meta.generated ? (meta.generated * 1000 + cadence) : Date.now() + cadence;
+  nextUpdate = Math.max(Date.now() + 15000, Math.min(Date.now() + INTERVAL_MS, due));
+  renderAll();
+}
+async function loadArticle(it){
+  if (!it || it.demo || !it.link) return null;
+  if (artCache.has(it.link)) return artCache.get(it.link);
+  const d = await api("/api/article?url=" + encodeURIComponent(it.link) + "&title=" + encodeURIComponent(it.title || ""));
+  artCache.set(it.link, d);
+  return d;
+}
+
+/* =================== RENDER =================== */
+function norm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u0308]/g,""); }
+function useHero(){ return !query && filtered().length > 6; }
+function filtered(){
+  let list = NEWS.slice().sort((a,b) => (a.mins||0) - (b.mins||0));
+  if (activeCat !== "tutte") list = list.filter(n => n.cat === activeCat);
+  if (query){ const q = norm(query);
+    list = list.filter(n => norm(n.title + " " + (n.lead||"") + " " + (CATS[n.cat]||"") + " " + (n.source||"")).includes(q)); }
+  return list;
+}
+function renderNav(){
+  const counts = meta.counts || {};
+  const total = NEWS.length;
+  let html = `<button class="${activeCat==="tutte"?"active":""}" data-cat="tutte">🌐 Tutte <span class="n">${total}</span></button>`;
+  for (const c of Object.keys(CATS)){
+    if (c === "demo" && !(counts[c] > 0)) continue;
+    const n = counts[c] != null ? counts[c] : NEWS.filter(x => x.cat === c).length;
+    if (!n) continue;
+    html += `<button class="${activeCat===c?"active":""}" data-cat="${c}"><span class="dot" style="background:${CATCOLOR[c]}"></span>${CATS[c]} <span class="n">${n}</span></button>`;
+  }
+  html += `<span class="nav-meta" id="navMeta"></span>`;
+  $("nav").innerHTML = html;
+  $("navMeta").textContent = (liveMode ? "feed reali" : "demo offline") + " · aggiornato " +
+    new Date(lastUpdateTime).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+}
+function cardMeta(n){
+  return `<div class="meta"><span class="src">${esc(n.source)}</span><span>🕐 ${timeAgo(n.mins)}</span>` +
+         (n.chars ? `<span>⏱ ${readMin(n.chars)} min</span>` : "") +
+         `<span>${n.link ? "📄 articolo integrale" : ""}</span></div>`;
+}
+function renderHero(){
+  const list = filtered(), hero = $("hero");
+  if (!list.length || !useHero()){ hero.innerHTML = ""; hero.style.display = "none"; return; }
+  hero.style.display = "";
+  const [a,b,c] = list;
+  const t = it => thumb(it) ? `<img class="hero-thumb" src="${thumb(it)}" data-src="${esc(it.img)}" alt="" loading="lazy" onerror="imgFallback(this)">` : "";
+  const hint = `<div class="hint-cta">Clicca per leggere l'articolo completo →</div>`;
+  hero.innerHTML = `
+    <article class="hero-main" data-id="${a.id}" tabindex="0" role="button" aria-label="Leggi l'articolo">
+      ${t(a)}${badgeHTML(a.cat, a.lang)}
+      <h2>${esc(a.title)}</h2>
+      <p>${esc(a.lead || "Apri per leggere il testo completo dell'articolo.")}</p>
+      ${cardMeta(a)}${hint}
+    </article>
+    <div class="hero-side">
+      ${b ? `<article class="hero-card" data-id="${b.id}" tabindex="0" role="button">${t(b)}${badgeHTML(b.cat,b.lang)}<h3>${esc(b.title)}</h3>${cardMeta(b)}</article>` : ""}
+      ${c ? `<article class="hero-card" data-id="${c.id}" tabindex="0" role="button">${t(c)}${badgeHTML(c.cat,c.lang)}<h3>${esc(c.title)}</h3>${cardMeta(c)}</article>` : ""}
+    </div>`;
+}
+function renderGrid(){
+  const list = filtered(), grid = $("grid");
+  $("gridTitle").textContent = activeCat === "tutte" ? "Ultime notizie da tutte le sezioni" : "Sezione " + CATS[activeCat];
+  $("gridCount").textContent = list.length + " notizie";
+  $("empty").style.display = list.length ? "none" : "block";
+  const from = useHero() ? 3 : 0;                 // con la ricerca attiva nessuna card va sprecata
+  grid.innerHTML = list.slice(from, from + 36).map((n,i) => `
+    <article class="card ${isRead(n.id)?"readed":""}" data-id="${n.id}" tabindex="0" role="button" style="animation-delay:${Math.min(i*45,420)}ms">
+      ${thumb(n) ? `<img class="card-img" src="${thumb(n)}" data-src="${esc(n.img)}" alt="" loading="lazy" onerror="imgFallback(this)">` : ""}
+      <div class="card-body">
+        ${badgeHTML(n.cat, n.lang)}
+        <h3>${esc(n.title)}</h3>
+        <p>${esc((n.lead || "").slice(0,168)) || "Apri la scheda per il testo integrale."}</p>
+        ${cardMeta(n)}
+      </div>
+      ${n.link ? `<a class="open" href="${esc(n.link)}" target="_blank" rel="noopener">↗ Fonte</a>` : ""}
+    </article>`).join("");
+}
+function renderTicker(){
+  const top = NEWS.slice().sort((a,b)=>(a.mins||0)-(b.mins||0)).slice(0,10);
+  if (!top.length) return;
+  const items = top.map(n => `<span data-id="${n.id}" title="Clicca per leggere"><b>●</b> ${esc(n.title)}</span>`).join("");
+  $("tickerInner").innerHTML = items + items;
+}
+function renderSources(){
+  const counts = meta.counts || {};
+  $("srcList").innerHTML = Object.keys(CATS).filter(c => c !== "demo" && (counts[c] != null)).map(c => `
+    <li class="${activeCat===c?"active":""}" data-cat="${c}"><span class="dot" style="background:${CATCOLOR[c]}"></span>
+      <b>${CATS[c]}</b><span>${counts[c] || 0} notizie</span></li>`).join("")
+    || `<li><b>Archivio locale</b><span>${NEWS.length} notizie</span></li>`;
+  $("feedBar").innerHTML = liveMode
+    ? `<span class="ok">●</span> ${meta.feeds_ok}/${meta.feeds_total} feed attivi · fonti: ${meta.sources.join(", ")}`
+    : `<span style="color:var(--amber)">●</span> Feed non raggiungibili: in visione l'archivio dimostrativo locale`;
+}
+function renderAll(){
+  renderNav(); renderHero(); renderGrid(); renderTicker(); renderSources();
+  // il blocco prerenderizzato serve solo a crawler e no-JS: l'app vera lo sostituisce
+  const ssrEl = $("ssr"); if (ssrEl) ssrEl.remove();
+  $("lastUpd").textContent = "Ultimo aggiornamento: " +
+    new Date(lastUpdateTime).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+
+/* =================== OROLOGIO + COUNTDOWN =================== */
+function tickClock(){
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("it-IT",{timeZone:"Europe/Rome"});
+  $("dateStr").textContent = now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"});
+}
+function tickCountdown(){
+  const remain = Math.max(0, nextUpdate - Date.now());
+  const m = Math.floor(remain/60000), s = Math.floor((remain%60000)/1000);
+  const str = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  const top = $("countdownTop"); if (top) top.textContent = str;
+  $("countdownBig").textContent = str;
+  const pct = Math.min(1, 1 - remain/INTERVAL_MS);
+  $("progressBar").style.width = (pct*100).toFixed(1) + "%";
+  $("ringProg").style.strokeDashoffset = (414.7 * (1-pct)).toFixed(1);
+  if (remain <= 0 && !isRefreshing) refreshNews(true);
+}
+setInterval(tickClock, 1000); tickClock();
+setInterval(tickCountdown, 1000); tickCountdown();
+
+async function refreshNews(auto){
+  if (isRefreshing) return;
+  isRefreshing = true;
+  const btn = $("refreshBtn"); btn.classList.add("spinning"); btn.disabled = true;
+  $("grid").innerHTML = Array(6).fill(`<div class="card skeleton"><div class="sk" style="height:150px;border-radius:0"></div><div class="card-body"><div class="sk" style="width:80px;height:20px;border-radius:99px"></div><div class="sk" style="width:100%;margin-top:13px"></div><div class="sk" style="width:70%;margin-top:9px"></div></div></div>`).join("");
+  artCache.clear();
+  await loadNews(true);
+  btn.classList.remove("spinning"); btn.disabled = false; isRefreshing = false;
+  const newest = NEWS.filter(n=>!n.demo).sort((a,b)=>a.mins-b.mins)[0];
+  showToast((auto ? "✅ Aggiornamento automatico" : "✅ Aggiornato") + " · " + NEWS.length + " notizie" +
+            (newest ? " · ultima: " + timeAgo(newest.mins) : ""));
+}
+
+/* =================== LETTORE =================== */
+const READ_KEY = "mondo_live_letti";
+let readIds = new Set();
+try{ readIds = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]")); }catch(e){}
+function isRead(id){ return readIds.has(Number(id)); }
+function markRead(id){ readIds.add(Number(id)); try{ localStorage.setItem(READ_KEY, JSON.stringify([...readIds])); }catch(e){} }
+function tagsOf(n){
+  const stop = new Set(["dalla","delle","degli","sulla","nella","come","sono","anche","questo","dopo","contro","verso","perché","quanto","molto","prima","altro"]);
+  const words = (n.title + " " + (n.lead||"")).toLowerCase().replace(/[^\wàèéìòù' ]/g," ").split(/\s+/)
+    .filter(w => w.length > 4 && !stop.has(w) && !/^\d/.test(w));
+  return [...new Set(words)].slice(0,6);
+}
+let currentArticle = null, ttsOn = false;
+
+function loadingShell(n){
+  $("rdKicker").innerHTML = `Articolo · <b style="color:${CATCOLOR[n.cat]||"#00e5ff"}">${CATS[n.cat]||""}</b>`;
+  $("rdBody").innerHTML = `<div class="reader-hero">${badgeHTML(n.cat,n.lang)}<h2 id="rdTitle">${esc(n.title)}</h2>
+      <div class="sub">${esc(n.lead||"")}</div>
+      <div class="reader-meta"><span class="av">${esc((n.source||"M").charAt(0))}</span><span>Di <b style="color:#fff">${esc(n.source)}</b></span><span>·</span><span>🕐 ${timeAgo(n.mins)}</span></div></div>
+    <div class="reader-loading"><div class="spinner"></div>Sto scaricando il testo integrale da ${esc(n.source || "fonte")}…</div>`;
+}
+
+async function openReader(id){
+  const n = NEWS.find(x => String(x.id) === String(id));
+  if (!n) return;
+  currentArticle = n; stopTTS();
+  loadingShell(n);
+  $("reader").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("rdBody").scrollTop = 0;
+
+  let art = null, err = null;
+  if (n.demo){
+    art = {lead: n.lead, paragraphs: n.body || [], img: "", url: n.link || "", site: "archivio locale", chars: (n.body||[]).join(" ").length, demo:true};
+  } else {
+    try{ art = await loadArticle(n); }catch(e){ err = e; }
+  }
+  if (currentArticle !== n) return;      // l'utente ha cambiato articolo nel frattempo
+  renderReader(n, art, err);
+  if (!isRead(n.id)){ markRead(n.id); renderGrid(); }   // letto = l'hai aperto
+  updateReaderProgress();
+  setTimeout(()=>$("rdClose").focus(), 50);
+}
+
+function renderReader(n, art, err){
+  const a = art || {};
+  const paras = (a.paragraphs || []).filter(Boolean);
+  const lead = a.lead || n.lead || "";
+  const body = paras.length
+    ? paras.map(p => `<p>${esc(p)}</p>`).join("")
+    : `<p>${esc(lead)}</p>`;
+  const srcHost = (a.url || n.link || "").replace(/^https?:\/\//,"").split("/")[0].replace("www.","");
+  const rel = NEWS.filter(x => x.cat === n.cat && String(x.id) !== String(n.id)).slice(0,3);
+  $("rdKicker").innerHTML = `Articolo completo · <b style="color:${CATCOLOR[n.cat]||"#00e5ff"}">${CATS[n.cat]||""}</b>`;
+  $("rdBody").innerHTML = `
+    ${a.img ? `<img class="reader-img" src="${meta.imgProxy ? "/api/img?url=" + encodeURIComponent(a.img) : esc(a.img)}" data-src="${esc(a.img)}" alt="" loading="lazy" onerror="imgFallback(this)">` : ""}
+    <div class="reader-hero">
+      ${badgeHTML(n.cat, n.lang)}
+      <h2 id="rdTitle">${esc(a.title || n.title)}</h2>
+      ${lead && lead !== (paras[0]||"") ? `<div class="sub">${esc(lead)}</div>` : ""}
+      <div class="reader-meta">
+        <span class="av">${esc((n.source||"M").charAt(0))}</span>
+        <span>Di <b style="color:#fff">${esc(n.source)}</b></span><span>·</span>
+        <span>🕐 ${timeAgo(n.mins)}</span><span>·</span>
+        <span>⏱ ${readMin(a.chars || n.chars)} min</span><span>·</span>
+        <span>${esc(n.link ? n.link.split("/")[2] || "" : "archivio locale")}</span>
+      </div>
+    </div>
+    ${err ? `<div class="reader-note">⚠️ Non sono riuscito a scaricare il testo integrale (${esc(err.message||"errore di rete")}). Qui sopra c'è l'occhiello del feed: apri l'articolo originale per la versione completa.</div>` : ""}
+    ${n.demo ? `<div class="reader-note">ℹ️ Stai vedendo l'archivio dimostrativo locale: i feed reali non erano raggiungibili. Il testo qui non è una notizia pubblicata.</div>` : ""}
+    <div class="reader-text">${body}</div>
+    <div class="reader-tags">${tagsOf(n).map(t => `<span>#${esc(t)}</span>`).join("")}</div>
+    <div class="reader-actions">
+      ${n.link ? `<a class="ra-btn" href="${esc(n.link)}" target="_blank" rel="noopener">🔗 Leggi su ${esc(srcHost || "fonte originale")} ↗</a>`
+               : `<a class="ra-btn" href="https://www.google.com/search?q=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">🔗 Cerca la notizia ↗</a>`}
+      <button class="ra-btn ghost" id="rdMark">${isRead(n.id) ? "✓ Letto — annulla" : "Segna come letto"}</button>
+      <button class="ra-btn ghost" id="rdShare">📤 Condividi</button>
+      <button class="ra-btn ghost" id="rdNext">Prossima →</button>
+    </div>
+    ${rel.length ? `<div class="reader-rel"><h4>Altro in ${CATS[n.cat]}</h4>
+      ${rel.map(r => `<a data-id="${r.id}"><span class="rdot" style="background:${CATCOLOR[r.cat]}"></span><div><b>${esc(r.title)}</b><i>${r.source} · 🕐 ${timeAgo(r.mins)}</i></div></a>`).join("")}
+    </div>` : ""}
+    <div style="height:30px"></div>`;
+  if (n.link) artCache.set(n.link, a);
+}
+
+function updateReaderProgress(){
+  const b = $("rdBody"); if (!b) return;
+  const total = b.scrollHeight - b.clientHeight;
+  const pct = total > 12 ? Math.min(100, b.scrollTop/total*100) : (currentArticle && isRead(currentArticle.id) ? 100 : 0);
+  $("rdProgress").style.width = pct.toFixed(1) + "%";
+}
+function closeReader(){
+  stopTTS();
+  if (currentArticle && !isRead(currentArticle.id)){ markRead(currentArticle.id); renderGrid(); }
+  $("reader").classList.remove("open");
+  document.body.style.overflow = "";
+  currentArticle = null;
+}
+
+let rdSize = parseInt(localStorage.getItem("mondo_live_rdsize") || "17", 10);
+function applyRdSize(){ document.documentElement.style.setProperty("--rdsize", rdSize + "px"); }
+function changeRdSize(d){
+  rdSize = Math.max(15, Math.min(22, rdSize + d)); applyRdSize();
+  try{ localStorage.setItem("mondo_live_rdsize", String(rdSize)); }catch(e){}
+  showToast("🔠 Testo: " + rdSize + "px");
+}
+function stopTTS(){ if (window.speechSynthesis){ ttsOn = false; try{ speechSynthesis.cancel(); }catch(e){} } }
+function speakArticle(){
+  if (!("speechSynthesis" in window) || !currentArticle){ showToast("🔊 Lettura vocale non disponibile"); return; }
+  if (ttsOn){ stopTTS(); $("rdTts").textContent = "🔊"; showToast("🔊 Lettura interrotta"); return; }
+  const a = artCache.get(currentArticle.link) || {};
+  const text = currentArticle.title + ". " + (a.lead || currentArticle.lead || "") + " " + (a.paragraphs || []).join(" ");
+  const u = new SpeechSynthesisUtterance(text.slice(0, 4500));
+  u.lang = currentArticle.lang === "en" ? "en-GB" : "it-IT";
+  const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.indexOf(u.lang.slice(0,2)) === 0);
+  if (v) u.voice = v;
+  u.onend = () => { ttsOn = false; $("rdTts").textContent = "🔊"; };
+  speechSynthesis.speak(u); ttsOn = true; $("rdTts").textContent = "⏸";
+  showToast("🔊 Lettura avviata (" + (u.lang === "en-GB" ? "inglese" : "italiano") + ")");
+}
+
+/* =================== EVENTI =================== */
+function wire(){
+  const zones = [$("hero"), $("grid"), $("tickerInner"), $("srcList")];
+  zones.forEach(z => z && z.addEventListener("click", e => {
+    if (e.target.closest("a.open")) return;                       // link diretto alla fonte
+    const catBtn = e.target.closest("li[data-cat]");
+    if (catBtn){ setCat(catBtn.dataset.cat); return; }
+    const el = e.target.closest("[data-id]");
+    if (el){ e.preventDefault(); openReader(el.dataset.id); }
+  }));
+  document.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.id){ e.preventDefault(); openReader(e.target.dataset.id); }
+    if (e.key === "Escape" && $("reader").classList.contains("open")) closeReader();
+    if ($("reader").classList.contains("open") && e.key === "ArrowRight") nextArticle();
+  });
+  $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-cat]"); if (b) setCat(b.dataset.cat); });
+  $("searchInput").addEventListener("input", e => { query = e.target.value.trim(); renderHero(); renderGrid(); });
+  $("refreshBtn").addEventListener("click", () => refreshNews(false));
+  $("rdClose").addEventListener("click", closeReader);
+  $("rdOverlay").addEventListener("click", closeReader);
+  $("rdFontUp").addEventListener("click", () => changeRdSize(1));
+  $("rdFontDown").addEventListener("click", () => changeRdSize(-1));
+  $("rdTts").addEventListener("click", speakArticle);
+  $("rdBody").addEventListener("scroll", updateReaderProgress, {passive:true});
+  $("rdBody").addEventListener("click", e => {
+    const rel = e.target.closest(".reader-rel a[data-id]");
+    if (rel){ e.preventDefault(); openReader(rel.dataset.id); return; }
+    if (e.target.closest("#rdMark") && currentArticle){
+      if (isRead(currentArticle.id)){ readIds.delete(Number(currentArticle.id)); }
+      else markRead(currentArticle.id);
+      try{ localStorage.setItem(READ_KEY, JSON.stringify([...readIds])); }catch(err){}
+      showToast(isRead(currentArticle.id) ? "✓ Segnato come letto" : "↩ Rimosso dai già letti");
+      renderReader(currentArticle, artCache.get(currentArticle.link) || {lead:currentArticle.lead, paragraphs:currentArticle.body||[]}, null);
+      renderGrid(); return;
+    }
+    if (e.target.closest("#rdShare") && currentArticle){
+      const link = currentArticle.link || location.href;
+      const data = {title: "MONDO LIVE — " + currentArticle.title, text: currentArticle.title, url: link};
+      if (navigator.share) navigator.share(data).catch(()=>{});
+      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>showToast("📋 Link dell'articolo copiato"));
+      else showToast("🔗 " + link);
+      return;
+    }
+    if (e.target.closest("#rdNext")) nextArticle();
+  });
+  window.addEventListener("resize", updateReaderProgress);
+}
+function setCat(c){ activeCat = c; renderNav(); renderHero(); renderGrid(); renderSources(); }
+function nextArticle(){
+  const list = filtered();
+  const i = list.findIndex(x => String(x.id) === String(currentArticle && currentArticle.id));
+  const nx = list[(i + 1) % list.length];
+  if (nx) openReader(nx.id);
+}
+function showToast(msg){
+  $("toastText").textContent = msg;
+  const t = $("toast"); t.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove("show"), 3400);
+}
+
+/* =================== ARCHIVIO DIMOSTRATIVO (solo se i feed non sono raggiungibili) =================== */
+const DEMO = [
+  {id:9001,cat:"demo",lang:"it",source:"Archivio demo",mins:6,chars:900,link:"",lead:"Il sito ha perso il contatto con i feed RSS: stai vedendo l'archivio dimostrativo locale, non notizie reali.",body:["Premi «Aggiorna ora» per ritentare il collegamento alle testate. Se apri questa pagina senza il server locale (news_server.py), i feed non sono raggiungibili dal browser per limiti di sicurezza e resta l'archivio."] },
+  {id:9002,cat:"demo",lang:"it",source:"Archivio demo",mins:14,chars:600,link:"",lead:"Per avere le notizie vere avvia il server incluso: python3 news_server.py",body:["Il server scarica i feed di ANSA, BBC, Euronews, Carbon Brief e li espone su /api/news; le pagine articolo vengono lette da /api/article."] }
+];
+
+/* =================== AVVIO =================== */
+applyRdSize();
+wire();
+renderAll();
+loadNews(false);
+loadMeteo();
+const METEO_Q = "https://api.open-meteo.com/v1/forecast?latitude=40.6824&longitude=14.768" +
+  "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation" +
+  "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code" +
+  "&timezone=Europe%2FRome&forecast_days=4";
+const ICONS = {0:"☀️",1:"🌤",2:"⛅",3:"☁️",45:"🌫",48:"🌫",51:"🌦",53:"🌦",55:"🌧",61:"🌧",63:"🌧",65:"🌧",66:"🌧",71:"🌨",73:"🌨",75:"❄️",80:"🌦",81:"🌧",82:"⛈",95:"⛈",96:"⛈",99:"⛈"};
+
+function withTimeout(promise, ms){
+  return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+}
+
+/** Dati meteo: prima Open-Meteo dal browser (CORS libero), poi il proxy del server. */
+async function fetchWeather(){
+  try{
+    const r = await withTimeout(fetch(METEO_Q), 6000);
+    if (r.ok){
+      const d = await r.json(), c = d.current || {}, day = d.daily || {};
+      return {
+        temp: Math.round(c.temperature_2m), desc: ({0:"Sereno",1:"Prevalentemente sereno",2:"Poco nuvoloso",3:"Coperto",45:"Nebbia",48:"Nebbia gelata",51:"Pioviggine",53:"Pioviggine",55:"Pioviggine intensa",61:"Pioggia debole",63:"Pioggia",65:"Pioggia forte",71:"Neve debole",73:"Neve",75:"Neve forte",80:"Rovesci",81:"Rovesci forti",82:"Rovesci violenti",95:"Temporale",96:"Temporale con grandine",99:"Temporale forte"})[c.weather_code] || "Variabile",
+        hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m || 0), code: c.weather_code,
+        days: (day.time || []).map((t, i) => ({ tmax: Math.round(day.temperature_2m_max[i]), tmin: Math.round(day.temperature_2m_min[i]),
+          rain: (day.precipitation_probability_max || [])[i] || 0, date: t })),
+      };
+    }
+  }catch(e){}
+  try{ const w = await api("/api/weather"); if (!w.error) return w; }catch(e){}
+  return null;
+}
+
+async function loadMeteo(){
+  const w = await fetchWeather();
+  const box = $("meteoBox");
+  if (!w || w.temp == null){                       // nessun dato: niente pannelli finti o spinner perenni
+    box.closest(".panel").style.display = "none";
+    return;
+  }
+  $("weatherPill").textContent = (ICONS[w.code] || "🌡") + " " + w.temp + "° · " + (w.desc || "");
+  box.innerHTML = `<div><div class="temp">${w.temp}°</div><p>${esc(w.desc || "")}<br>💨 ${w.wind || 0} km/h · 💧 ${w.hum != null ? w.hum + "%" : "—"}</p></div><div class="icon">${ICONS[w.code] || "🌡"}</div>`;
+  $("meteoDays").innerHTML = (w.days || []).slice(1, 4).map(d =>
+    `<div>${new Date(d.date).toLocaleDateString("it-IT", { weekday: "short" })}<b>${d.tmax}°/${d.tmin}°</b>☔ ${d.rain || 0}%</div>`).join("");
+}
+</script>
+</body>
+</html>
