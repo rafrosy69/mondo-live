@@ -98,6 +98,28 @@ else
   done
 fi
 
+echo
+echo "[3c] i link alle testate puntano davvero all'articolo"
+# ANSA pubblica nei feed link con la data a trattini (AAAA-MM-DD), che dopo ~24h diventano 404:
+# la forma canonica usa le barre. Se ne troviamo uno, il riepilogo ha fonti morte.
+N_DASH=$(grep -Eho 'ansa\.it[^"]*/[0-9]{4}-[0-9]{2}-[0-9]{2}/' riepiloghi/*.json public/riepilogo/*/index.html 2>/dev/null | wc -l | tr -d ' ')
+[ "$N_DASH" = 0 ] && pass "nessun link ANSA con la data a trattini (forma che invecchia e dà 404)" \
+  || fail "$N_DASH link ANSA hanno la data a trattini: vanno riscritti con le barre /AAAA/MM/DD/"
+# gli ID articolo BBC sono 13 caratteri: uno troncato a mano (12) apre una 404
+N_BBC=$(grep -Eho 'bbc\.[a-z]+\.uk/news/articles/[a-z0-9]{1,12}(["/?]|$)' riepiloghi/*.json public/riepilogo/*/index.html 2>/dev/null | wc -l | tr -d ' ')
+[ "$N_BBC" = 0 ] && pass "nessun ID articolo BBC troncato" || fail "$N_BBC link BBC con ID troppo corto (probabilmente troncato)"
+if [ "${CHECK_LINKS:-0}" = 1 ]; then
+  NLINK=0; NBROKEN=0
+  for u in $(grep -Eho 'https://[^"]+' riepiloghi/*.json | sort -u); do
+    NLINK=$((NLINK+1))
+    c=$(run 20 curl -s -o /dev/null -w '%{http_code}' -L --max-time 18 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" "$u" 2>/dev/null || echo 000)
+    [ "$c" = 200 ] || { NBROKEN=$((NBROKEN+1)); echo "      ⚠ HTTP $c  ${u:0:92}"; }
+  done
+  [ "$NBROKEN" = 0 ] && pass "verificati $NLINK link uno per uno: tutti rispondono 200" || fail "$NBROKEN/$NLINK link non raggiungibili"
+else
+  skip "verifica HTTP dei link saltata (lancia con CHECK_LINKS=1 per controllarli uno per uno)"
+fi
+
 if [ -n "$NODE" ]; then
   "$NODE" --input-type=module -e "
   import fs from 'node:fs';

@@ -77,6 +77,29 @@ per Google con le notizie di quell'istante).
 | `https://…/sitemap.xml` | elenco di url con `<lastmod>` |
 | la home | notizie, countdown che scende, e il pulsante **🗒 Riepilogo del giorno** |
 
+### ✅ Verificato davvero (27 novembre, ore 01:50 italiane)
+
+La prima pubblicazione automatica è avvenuta **da GitHub**, senza che nessuno di noi due toccasse Netlify:
+
+| controllo | risultato |
+|---|---|
+| run | `45918963648` → **success**, 67 secondi |
+| passi | 7 su 7 verdi (rigenerazione pagine + CLI + deploy + verifica risposta) |
+| `sitemap.xml` | `<lastmod>` passata da `2026-11-26T23:08:05Z` a **`2026-11-27T00:50:14Z`** ← la firma di GitHub |
+| home | 83.662 byte, HTTP 200 |
+| riepilogo | `/riepilogo/2026-11-26/` HTTP 200 |
+| backend | `/api/health` → `{"ok":true,"mode":"netlify"}` |
+
+Se un giorno vuoi il dubbio "avrà pubblicato GitHub o no?", apri `https://github.com/…/actions`
+e guarda l'ultima run: se è verde e più recente della modifica, ha pubblicato lui.
+
+### ⚠️ Il token: questo NON va cancellato
+
+Il `NETLIFY_AUTH_TOKEN` che hai messo nei segreti di GitHub **deve restare attivo** su Netlify.
+Se lo revochi (o scade), la pubblicazione si ferma: si vede subito perché la run diventa rossa sul
+passo "pubblica sul sito mondo-live". Gli altri token, quelli usa-e-getta dati in chat, vanno invece
+cancellati come sempre.
+
 ---
 
 ## 6 · Da qui in avanti: aggiornare = modificare un file su GitHub (e basta)

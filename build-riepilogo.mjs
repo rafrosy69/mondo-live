@@ -223,6 +223,25 @@ if (!all.length) {
   console.log("build-riepilogo: nessun file in riepiloghi/ → salto la generazione (nessuna pagina pubblicata)");
   process.exit(0);
 }
+/* Guardia anti-404. ANSA pubblica nei feed url con la data scritta a trattini
+   (AAAA-MM-GG): funzionano ~24 ore, poi diventano 404 perche' la forma canonica del
+   sito usa le barre (AAAA/MM/GG). Se un riepilogo viene scritto a mano con il link
+   copiato dal feed, qui lo normalizziamo: meglio un link riscritto che una fonte morta.
+   check-deploy.sh [3c] ripete lo stesso controllo in fase di verifica. */
+let fixedLinks = 0, shortIds = 0;
+for (const ed of all) for (const t of (ed.temi || [])) for (const f of (t.fonte || [])) {
+  if (!f || typeof f.link !== "string") continue;
+  if (f.link.includes("ansa.it")) {
+    const n = f.link.replace(/\/(\d{4})-(\d{2})-(\d{2})\//, (_, y, m, d) => `/${y}/${m}/${d}/`);
+    if (n !== f.link) { f.link = n; fixedLinks++; }
+  }
+  // gli id articolo della BBC sono 13 caratteri: se sono 12 qualcuno li ha troncati a mano
+  const id = (f.link.match(/\/articles\/([a-z0-9]+)(?:[?#]|$)/) || [])[1];
+  if (id && /bbc\.(co\.uk|com)\//.test(f.link) && id.length < 13) shortIds++;
+}
+if (fixedLinks) console.log(`build-riepilogo: normalizzati ${fixedLinks} link ANSA (data riscritta con le barre)`);
+if (shortIds) console.log(`build-riepilogo: ATTENZIONE ${shortIds} link BBC con id piu' corto di 13 caratteri, probabile troncamento`);
+
 for (const ed of all) {
   const sub = path.join(dir, ed.data);
   fs.mkdirSync(sub, { recursive: true });

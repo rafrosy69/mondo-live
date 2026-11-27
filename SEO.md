@@ -129,6 +129,26 @@ termini di "editorial transparency", e ti dà una pagina da linkare.
 
 ---
 
+## 5c · Il riepilogo del giorno (la parte che può davvero posizionarti)
+
+Dal 27 novembre il sito ha anche **contenuto tuo**, non solo titoli altrui: `/riepilogo/AAAA-MM-GG/`.
+
+- ogni edizione ha **canonical proprio**, `og:article:published_time`, JSON-LD `NewsArticle`
+  (con `isBasedOnUrl` verso le testate citate) e `BreadcrumbList`
+- la sitemap contiene home + **una `<url>` per edizione**, con `<lastmod>` vera
+- ogni affermazione del riepilogo linka l'articolo di origine: se il nostro riassunto contraddice
+  l'originale, vince l'originale (è scritto nella pagina)
+- l'elenco crawlable in home include i link alle edizioni, quindi Google le scopre anche
+  senza eseguire JavaScript
+
+**Che valore ha per la ricerca:** è l'unica pagina del sito che può intercettare ricerche informative
+in italiano del tipo "cosa è successo oggi / riepilogo 27 novembre". I titoli delle testate, da soli,
+non possono: sono copie. Non aspettarti traffico in una settimana — ma è l'unica gamba su cui puoi
+costruire qualcosa, ed è per questo che il rito della sera (chiedere il riepilogo) conta più di
+qualsiasi altra modifica tecnica.
+
+**Attenzione ai link alle testate.** ANSA pubblica nei feed url dove la data e' scritta con i trattini (`/AAAA-MM-GG`): funzionano per ~24 ore e poi diventano 404. La forma canonica usa le barre (`/AAAA/MM/GG/`): e' quella da mettere nei riepiloghi. `check-deploy.sh` (sezione `[3c]`) rifiuta la prima; gli id articolo BBC sono 13 caratteri e un id troncato a mano apre una 404, quindi controlla anche quelli. Per verificarli davvero uno per uno: `CHECK_LINKS=1 ./check-deploy.sh`.
+
 ## 6 · Stato tecnico attuale (già a posto, per il tuo controllo)
 
 | voce | stato |

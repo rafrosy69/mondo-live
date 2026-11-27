@@ -113,6 +113,9 @@ export function parseFeed(xml, cat, source) {
     let link = tag(block, "link");
     if (!/^https?:/.test(link)) link = tag(block, "guid");
     if (!title || !/^https?:/.test(link)) continue;
+    // Le pagine video/galleria non contengono un articolo: il lettore in pagina
+    // resterebbe quasi vuoto (60-100 caratteri). Meglio non mostrarle come notizia.
+    if (/\/(videos?|av|gallery|multimedia|podcasts?)\//i.test(link)) continue;
     const pd = tag(block, "pubDate");
     const t = pd ? Date.parse(pd) : NaN;
     let lead = stripTags(tag(block, "description")).replace(/^\s*\(ANSA\)\s*/i, "");

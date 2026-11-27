@@ -198,6 +198,9 @@ def parse_feed(xml_text, cat, source):
         link = (d.get("link") or d.get("guid") or "").strip()
         if not title or not link.startswith("http"):
             continue
+        # niente pagine video/galleria: non hanno un articolo da mostrare nel lettore
+        if re.search(r"/(videos?|av|gallery|multimedia|podcasts?)/", link, re.I):
+            continue
         ts = None
         if d.get("pubDate"):
             try:
