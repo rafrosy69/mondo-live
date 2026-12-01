@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# il feed RSS è pubblico: i lettori e i bot possono prenderlo
+Allow: /feed.xml
+
+Sitemap: https://mondo-live.netlify.app/sitemap.xml

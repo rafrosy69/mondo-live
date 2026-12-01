@@ -1,0 +1,364 @@
+{
+  "data": "2026-12-01",
+  "giorno": "martedì 1 dicembre 2026",
+  "titolo": "Riepilogo di martedì 1 dicembre: Huang al Congresso, gli alloggi Pnrr fantasma, l'Italia sopra i 2 °C",
+  "sommario": "Huang al Congresso e l'ipotesi di una quota pubblica su Nvidia. Eisenkot annuncia l'intesa mentre la piazza di Netanyahu scende in strada e il mandato scade il 6. Meloni apre alle sanzioni per i coloni. Dossier Svimez: 207 milioni per diecimila alloggi studenti senza università. Prima settimana oltre i 2 °C.",
+  "firma": "Selezione e commento della redazione di MONDO LIVE",
+  "intro": [
+    "14 vicende, scelte fra le 148 notizie che il sito ha raccolto oggi da 7 testate. Le abbiamo ordinate per ciò che si tiene insieme, non per l'orario: l'audizione di Nvidia e la possibile quota pubblica, l'intesa israeliana e la piazza che la contesta, il prezzo del petrolio e la giornata di Piazza Affari, i capitoli di spesa e la settimana oltre i due gradi.",
+    "Le testate restano le uniche titolari dei contenuti: qui trovi il nostro commento e, sotto ogni punto, il link all'articolo originale con l'ora di pubblicazione. Dove una notizia l'ha data una sola testata lo diciamo esplicitamente, e dove un numero non torna nell'originale abbiamo sbagliato noi."
+  ],
+  "temi": [
+    {
+      "titolo": "Huang al Congresso, e l'ipotesi di uno Stato nel capitale di Nvidia",
+      "testo": "Tre redazioni, tre angoli diversi dello stesso giorno. La BBC inquadra l'audizione: il numero uno di Nvidia rispondeva a due commissioni e ha detto di «non credere» di aver dato informazioni sensibili a un presunto agente cinese. Euronews sposta il fuoco sull'accusa di un senior democrat alla Casa Bianca di possibile insabbiamento, mentre Trump continua a sostenere Huang. Repubblica è l'unica che lega i due fatti: secondo Semafor il presidente valuta l'ingresso del governo nel capitale del gruppo. È questo il punto che conta per noi, perché un'azione vale più di qualunque frase detta in aula, e in Borsa il titolo ha corso: ANSA chiude la giornata di Milano «in netto rialzo con la tecnologia».",
+      "fonte": [
+        {
+          "nome": "BBC",
+          "titolo": "Jensen Huang tells US Congress he doesn't believe he gave sensitive information to alleged China spy",
+          "link": "https://www.bbc.co.uk/news/articles/cj5y12ge4rd3o",
+          "ora": "22:10"
+        },
+        {
+          "nome": "Euronews",
+          "titolo": "Jensen Huang tells US lawmakers he 'does not believe' he leaked secrets to suspected spy",
+          "link": "https://www.euronews.com/2026/12/01/jensen-huang-tells-us-lawmakers-he-does-not-believe-he-leaked-secrets-to-suspected-spy",
+          "ora": "18:51"
+        },
+        {
+          "nome": "Repubblica",
+          "titolo": "Nvidia, Trump valuta l’acquisizione di una quota. Huang: “Non ho dato nessuna informazione segreta”",
+          "link": "https://www.repubblica.it/economia/2026/12/01/news/nvidia_trump_acquisizione_quota_jensen_huang_audizione_congresso-425763603",
+          "ora": "17:07"
+        }
+      ]
+    },
+    {
+      "titolo": "Israele, Eisenkot annuncia l'intesa ma la piazza di Netanyahu non si ferma",
+      "testo": "L'esca e l'amo nello stesso pomeriggio: Eisenkot dichiara l'intesa con le quattro componenti del «Blocco del cambiamento» — ma, avverte Repubblica, le trattative sono ancora in ballo e il mandato scade il 6 dicembre, prorogabile di due settimane. Tre minuti dopo la stessa testata racconta la piazza convocata da Netanyahu a Gerusalemme contro il nuovo governo con i partiti arabi; ANSA conta «in migliaia» e registra il coro dirigido contro Eisenkot, chiamato «traditore». Da leggere insieme: un governo che nasce con un mandato a termine e una destra che scende in piazza prima ancora di giurare non è una notizia di cronaca estera, è il quadro in cui si muoveranno le scelte su Gaza e sui coloni.",
+      "fonte": [
+        {
+          "nome": "Repubblica",
+          "titolo": "Eisenkot: intesa sul nuovo governo. Ma le trattative sono ancora in ballo e il tempo stringe",
+          "link": "https://www.repubblica.it/esteri/2026/12/01/news/eisenkot_governo_accordo-425764199",
+          "ora": "20:34"
+        },
+        {
+          "nome": "Repubblica",
+          "titolo": "Gerusalemme, la destra in piazza contro il nuovo governo: “Niente patti con i nostri nemici”",
+          "link": "https://www.repubblica.it/esteri/2026/12/01/news/gerusalemme_destra_piazza_nuovo_governo-425764542",
+          "ora": "20:38"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "In migliaia alla manifestazione pro-Netanyahu e contro governo con partiti arabi",
+          "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/01/in-migliaia-alla-manifestazione-pro-netanyahu-e-contro-governo-con-partiti-arabi_0bcb6f50-35f8-4812-a08f-a51574ea6615.html",
+          "ora": "20:25"
+        }
+      ]
+    },
+    {
+      "titolo": "Coloni nella Cisgiordania: l'Italia apre alle sanzioni individuali",
+      "testo": "Dopo gli assalti a tre luoghi di culto cristiani a Taybeh, la linea di Roma si sposta di un passo: Meloni apre alle sanzioni individuali e Tajani propone di valutare misure in sede Ue (Repubblica), mentre da Palazzo Chigi si scrive che «è responsabilità del governo israeliano contrastare la violenza dei coloni estremisti» e che va interrotto «il circuito dell'impunità» (ANSA). La notizia non è la condanna, che c'era già: è la parola «sanzioni», pronunciata mentre l'ambasciatore americano Huckabee è durissimo e mentre il governo israeliano si sta ricomponendo. Se diventa misura europea, tocca anche i prodotti degli insediamenti: è il dettaglio economico che i titoli di oggi non dicono.",
+      "fonte": [
+        {
+          "nome": "Repubblica",
+          "titolo": "Attacco coloni Cisgiordania, Meloni apre a sanzioni individuali. Tajani: valutare misure in sede Ue",
+          "link": "https://www.repubblica.it/esteri/2026/12/01/news/attacco_coloni_cisgiordania_taybeh_meloni_apre_sanzioni_individuali_tajani_valutare_misure_in_sede_ue-425764333",
+          "ora": "19:36"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "P. Chigi,è responsabilità governo Israele contrastare violenza coloni estremisti",
+          "link": "https://www.ansa.it/sito/notizie/politica/2026/12/01/p.-chigie-responsabilita-governo-israele-contrastare-violenza-coloni-estremisti_f4b03773-6ff3-418c-b1d8-fc05621ff9ab.html",
+          "ora": "18:24"
+        }
+      ]
+    },
+    {
+      "titolo": "Atreju, l'asse con Le Pen e Abascal — e Mosca che ringrazia Meloni sull'Ucraina",
+      "testo": "La destra europea si presenta come blocco anche oltre i confini: da Atreju sfilano ministri, leader di maggioranza e opposizione, con Le Pen e Abascal tra gli ospiti internazionali e Vannacci escluso (ANSA). Lo stesso giorno Euronews registra l'apprezzamento del portavoce di Putin per «l'apertura» italiana ai colloqui di pace sull'Ucraina, con Roma che però chiede «segnali concreti» e sullo sfondo restano le tensioni con Kyiv. Il filo da tenere in mano è uno: la posizione italiana sull'Ucraina non è più solo un tema di politica estera, è devenue materia di piazza interna, e il fatto che Mosca la commenti il giorno di Atreju non è una coincidenza.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "Meloni apre Atreju, poi la sfilata di ministri e leader di maggioranza e opposizione",
+          "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/01/meloni-apre-atreju-poi-la-sfilata-di-ministri-e-leader-di-maggioranza-e-opposizione_b70a406f-2da6-4192-8053-b51bd3484273.html",
+          "ora": "18:40"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Meloni con Le Pen e Abascal, da Atreju un asse per l'Europa del futuro",
+          "link": "https://www.ansa.it/sito/notizie/politica/2026/12/01/le-pen-e-abascal-ad-atreju-tra-gli-ospiti-internazionali-della-festa-di-fdi_516bdde1-2865-4597-9e32-6dc9199512a9.html",
+          "ora": "20:18"
+        },
+        {
+          "nome": "Euronews",
+          "titolo": "Russia welcomes Meloni's openness to Ukraine peace talks",
+          "link": "https://www.euronews.com/2026/12/01/russia-welcomes-melonis-openness-to-ukraine-peace-talks",
+          "ora": "20:57"
+        }
+      ]
+    },
+    {
+      "titolo": "Intelligenza artificiale: OpenAI e Anthropic chiedono limiti, e la crittografia trema (teoricamente)",
+      "testo": "Due notizie che vanno lette una accanto all'altra, perché dicono cose opposte sullo stesso tema. Euronews: OpenAI chiede limiti a quanto potente possa diventare una superintelligenza, Anthropic vuole che lo sviluppo frontier vada al passo con le misure di sicurezza. Ma poche ore prima la BBC dava l'annuncio che fa più rumore: un modello di Anthropic ha trovato debolezze *teoriche* in due standard di crittografia pensati per resistere ai computer quantistici. Repubblica è la sola che metta il freno a mano, riportando gli esperti che escludono un pericolo concreto oggi. Riassumendo: le aziende chiedono regole mentre dimostrano che gli standard sono più fragili del previsto. È un negoziato, non un allarme.",
+      "fonte": [
+        {
+          "nome": "Euronews",
+          "titolo": "OpenAI and Anthropic call for limits on super intelligent AI",
+          "link": "https://www.euronews.com/2026/12/01/openai-and-anthropic-call-for-limits-on-super-intelligent-ai",
+          "ora": "17:05"
+        },
+        {
+          "nome": "BBC",
+          "titolo": "Anthropic says it has found theoretical weaknesses in encryption technology",
+          "link": "https://www.bbc.co.uk/news/articles/c6y80vl349zko",
+          "ora": "09:40"
+        },
+        {
+          "nome": "Repubblica",
+          "titolo": "L'IA di Anthropic scopre una possibile falla nella crittografia post-quantistica, i rischi reali",
+          "link": "https://www.repubblica.it/tecnologia/2026/12/01/news/crittografia_post_quantistica_claude_standard-425762898",
+          "ora": "11:17"
+        }
+      ]
+    },
+    {
+      "titolo": "Energia e Borsa: petrolio +4,87%, Milano +1,36%, Saipem in volo, spread a 103",
+      "testo": "La giornata dei listini ha una causa sola: il greggio. A New York il petrolio chiude in forte rialzo a 86,41 dollari, +4,87% (ANSA), e Piazza Affari è l'unica europea a chiudere in netto rialzo «con la tecnologia», con Saipem in testa e Cucinelli e Lottomatica in fondo (ANSA). Da annotare due cose che i titoli finanziari di solito separano: lo spread Btp-Bund sale a 103 punti nello stesso pomeriggio in cui l'Europa intera chiude in rialzo, e Assopetroli scrive al ministero chiedendo di superare i «price cap selettivi» dopo le iniziative delle compagnie. Lettura nostra: il prezzo dei carburanti torna a essere un tema politico prima che borsistico.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "Il petrolio chiude in forte rialzo a New York a 86,41 dollari",
+          "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/01/il-petrolio-chiude-in-forte-rialzo-a-new-york-a-8641-dollari_cefb8690-f727-45b1-beb4-2cee1a5306e6.html",
+          "ora": "20:42"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Borsa: Milano chiude in netto rialzo con la tecnologia, vola Saipem",
+          "link": "https://www.ansa.it/sito/notizie/economia/2026/12/01/borsa-milano-chiude-in-netto-rialzo-con-la-tecnologia-vola-saipem_aa2ec908-73de-43dd-b034-2c0e4be36c16.html",
+          "ora": "18:20"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Assopetroli a Urso, 'superare i price cap selettivi e salvaguardare la concorrenza'",
+          "link": "https://www.ansa.it/sito/notizie/economia/2026/12/01/assopetroli-a-urso-superare-i-price-cap-selettivi-e-salvaguardare-la-concorrenza_6612f986-c12b-450a-a6cd-07ddaa94e3ae.html",
+          "ora": "18:00"
+        }
+      ]
+    },
+    {
+      "titolo": "Auto in Italia: dodicesimo mese di crescita, Byd quinto marchio",
+      "testo": "Il numero che descrive il 2026 dell'automotive italiano sta in due righe di ANSA: mercato +5,2% a novembre, dodicesimo mese consecutivo in crescita, +8% da inizio anno, Stellantis +11,1% negli undici mesi. Ma la classifica cambia pelle: Byd conquista il quinto posto con una quota vicina al 5% e 54 mila vendite da gennaio, +166,7% sul 2025, mentre Toyota resta il marchio estero più venduto. Chi produce qui, chi vende qui e chi possiede i marchi ormai sono tre elenchi diversi — ed è la ragione per cui le notizie su Jindal, Danieli e gli stabilimenti tornano ogni settimana.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "Il mercato dell'auto italiano cresce per il dodicesimo mese, +5,2% a novembre",
+          "link": "https://www.ansa.it/sito/notizie/economia/2026/12/01/il-mercato-dellauto-italiano-cresce-per-il-dodicesimo-mese-52-a-novembre_e8dfb0fc-4986-4f40-8dc1-98a0a7d2b703.html",
+          "ora": "18:07"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Byd conquista il quinto posto nel mercato auto italiano, quota vicina al 5%",
+          "link": "https://www.ansa.it/sito/notizie/economia/2026/12/01/byd-conquista-il-quinto-posto-nel-mercato-auto-italiano-quota-vicina_a020024e-2a03-4356-9b00-693835832bba.html",
+          "ora": "18:34"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Toyota ancora leader a novembre tra i marchi esteri e primo brand nel mercato Private",
+          "link": "https://www.ansa.it/sito/notizie/economia/2026/12/01/toyota-ancora-leader-a-novembre-tra-i-marchi-esteri-e-primo-brand-nel_55906906-4dca-41c4-bd87-cd0b8158ad9c.html",
+          "ora": "18:33"
+        }
+      ]
+    },
+    {
+      "titolo": "Conti pubblici: 207 milioni per diecimila alloggi universitari dove le università non ci sono",
+      "testo": "La cifra è in un dossier Svimez che Repubblica pubblica stasera: 207 milioni spesi per circa 10 mila posti letto in Comuni distanti anche 20 chilometri dalla sede universitaria principale. Le reazioni («uno scandalo» per Conte e Schlein) sono la parte prevedibile; la parte che vale è il meccanismo — opere finanziate su bando, collocate dove il bando era più facile da vincere che utile da usare. Lo stesso pomeriggio Greenme contava altri 4,5 milioni stanziati dalla Regione Veneto per la pista da bob di Cortina, dopo i ventimila metri quadrati di bosco già sacrificati. E sulla manovra, sempre oggi, il governo tratta con l'Abi modifiche su tasse e Superbonus «solo a saldi invariati»: tre notizie che lette insieme dicono dove si decide la spesa — nei capitolati, non nelle conferenze stampa.",
+      "fonte": [
+        {
+          "nome": "Repubblica",
+          "titolo": "Spreco Pnrr, il governo spende 207 milioni per 10mila alloggi studenti in paesini senza università",
+          "link": "https://www.repubblica.it/politica/2026/12/01/news/pnrr_alloggi_studenti_paesi_senza_universita-425762662",
+          "ora": "20:05"
+        },
+        {
+          "nome": "Greenme",
+          "titolo": "Olimpiadi Milano Cortina, il conto continua a salire: altri 4,5 milioni di euro per la discussa pista da bob e il palaghiaccio",
+          "link": "https://www.greenme.it/ambiente/olimpiadi-milano-cortina-il-conto-continua-a-salire-altri-45-milioni-di-euro-per-la-discussa-pista-da-bob-e-il-palaghiaccio",
+          "ora": "15:00"
+        },
+        {
+          "nome": "Repubblica",
+          "titolo": "Manovra, è trattativa governo-banche. Modifiche su tasse e Superbonus ma solo con lo stop ai ricorsi",
+          "link": "https://www.repubblica.it/economia/2026/12/01/news/manovra_trattativa_governo_banche_modifiche_su_tasse_e_superbonus-425764008",
+          "ora": "19:46"
+        }
+      ]
+    },
+    {
+      "titolo": "Russia: budget militare al record dall'inizio della guerra — e Ue che abborda una petroliera",
+      "testo": "Il nuovo bilancio di Mosca destina alla spesa militare la quota più alta da febbraio 2022 (Euronews). Nella stessa giornata Kallas annuncia che per la prima volta la missione Atalanta ha abbordato una petroliera della «flotta ombra» russa, con l'Ue che «sta stringendo il cerchio» (ANSA). Il contrasto è la notizia: mentre il budget di guerra viene portato al record, il braccio operativo europeo comincia a toccare il trasporto del greggio — che oggi, come dice il prezzo qui sopra, è la variabile che muove i listini.",
+      "fonte": [
+        {
+          "nome": "Euronews",
+          "titolo": "Russia's new budget allocates record military spending for war in Ukraine",
+          "link": "https://www.euronews.com/2026/12/01/russias-new-budget-allocates-record-military-spending-for-war-in-ukraine",
+          "ora": "16:56"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Kallas, 'per la prima volta Atalanta ha abbordato una petroliera russa'",
+          "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/01/kallas-per-la-prima-volta-atalanta-ha-abbordato-una-petroliera-russa_6e0b6928-cdb8-407d-8652-4b08d6b5e8fb.html",
+          "ora": "20:20"
+        }
+      ]
+    },
+    {
+      "titolo": "Giustizia in Italia: Garlasco, il fascicolo sulle indagini del Ris, il femminicidio di 'ndrangheta, il registro degli orfani",
+      "testo": "Tre pezzi dello stesso mosaico. A Garlasco l'ipotesi è depistaggio e nel mirino dei pm c'è il capitano che seguì le analisi del Ris; un teste racconta che gli fu detto «test negativo», che cosa fosse quel test l'originale non lo scrive e non lo inventiamo noi. Per l'imprenditrice rapita e uccisa il pm parla di «femminicidio di 'ndrangheta», con l'avidità sui terreni come movente (ANSA). E la Camera approva all'unanimo il registro degli orfani di femminicidio (ANSA). Il filo: due casi in cui si indaga su come sono state condotte le indagini e sull'omissione che precedette il delitto, e un registro che arriva dopo — non prima.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "'Prove nascoste su Garlasco', il fascicolo sulle indagini del Ris",
+          "link": "https://www.ansa.it/sito/notizie/cronaca/2026/12/01/prove-nascoste-su-garlasco-il-fascicolo-sulle-indagini-del-ris_70235ab0-02c1-465f-af4c-f775001d716a.html",
+          "ora": "20:22"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Imprenditrice rapita e uccisa, pm 'è stato un femminicidio di 'ndrangheta'",
+          "link": "https://www.ansa.it/sito/notizie/cronaca/2026/12/01/imprenditrice-rapita-e-uccisa-pm-e-stato-un-femminicidio-di-ndrangheta_2d3bbc19-9214-4cff-8d39-a0b6d5993213.html",
+          "ora": "21:06"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Ok unanime della Camera al registro degli orfani di femminicidio",
+          "link": "https://www.ansa.it/sito/notizie/topnews/2026/12/01/ok-unanime-della-camera-al-registro-degli-orfani-di-femminicidio_6cf8fdf2-6831-4714-a3ae-879a8e410559.html",
+          "ora": "18:46"
+        }
+      ]
+    },
+    {
+      "titolo": "El Salvador: 563 persone in un solo processo, e il carcere a vita chiesto per tutte",
+      "testo": "Una sola testata la racconta oggi (ANSA), e per questo la segnaliamo: a El Salvador è in corso il maxi-processo contro i membri della gang Barrio 18, 563 imputati per i quali è chiesto l'ergastolo. È il meccanismo che chi ha sostenuto la «mano dura» salvadoregna ha presentato come modello: l'arresto di massa diventa un unico fascicolo e il garantismo smette di essere un'opzione politica per diventare un problema logistico. Questa è la nostra lettura, non dell'ANSA: sotto c'è il pezzo originale.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "In El Salvador il maxi-processo contro i membri della gang Barrio 18",
+          "link": "https://www.ansa.it/sito/notizie/mondo/americalatina/2026/12/01/in-el-salvador-il-maxi-processo-contro-i-membri-della-gang-barrio-18_4e1ac5a3-e78a-40e4-a618-6db9ddc48e36.html",
+          "ora": "21:34"
+        }
+      ]
+    },
+    {
+      "titolo": "Clima: prima settimana consecutiva oltre i 2 °C, e una sola città italiana fra le 50 più sicure in bici",
+      "testo": "Inside Climate News lo documenta sui dati che cita: a fine novembre la temperatura media globale ha superato di 2 °C i livelli preindustriali per la prima settimana consecutiva mai registrata. È il numero più pesante della giornata, e fra le 148 notizie raccolte oggi l'unico pezzo che lo racconta è quello di Inside Climate News: nessuna delle testate italiane che leggiamo ne ha parlato. Sempre in tema, Greenme riporta il Pedalability Index 2026 su 300 città europee: prima Stoccolma, e l'unica italiana nelle prime 50 non è Milano. Chiudiamo con una cosa pratica uscita oggi: da dicembre il cambio del fornitore di luce si chiude in un giorno lavorativo (delibera Arera), con una verifica preliminare e una platea di esclusi.",
+      "fonte": [
+        {
+          "nome": "Inside Climate News",
+          "titolo": "Global Temperatures Surpass 2 Degrees Above Pre-Industrial Levels for First Consecutive Week on Record",
+          "link": "https://insideclimatenews.org/news/30112026/november-warmest-global-temperatures",
+          "ora": "00:40"
+        },
+        {
+          "nome": "Greenme",
+          "titolo": "Le città europee dove è più sicuro andare in bicicletta: solo un’italiana tra le prime 50 (e non è Milano)",
+          "link": "https://www.greenme.it/mobilita/bici/le-citta-europee-dove-e-piu-sicuro-andare-in-bicicletta-solo-unitaliana-tra-le-prime-50-e-non-e-milano",
+          "ora": "20:01"
+        },
+        {
+          "nome": "Greenme",
+          "titolo": "Bollette della luce, da dicembre il cambio del fornitore si chiude in 24 ore: come funziona e chi è escluso",
+          "link": "https://www.greenme.it/energia/bollette-della-luce-da-dicembre-il-cambio-del-fornitore-si-chiude-24-ore-come-funziona-e-chi-e-escluso",
+          "ora": "19:30"
+        }
+      ]
+    },
+    {
+      "titolo": "Sport: la Figc al voto del 15, l'Italdonne vincono in Finlandia, Inter-Genoa in diretta",
+      "testo": "Il calcio italiano vive la sua campagna elettorale: Galliani e Malagò proseguono il tour (tappa dai Dilettanti, ANSA), il ministro Abodi dice «vinca il migliore, io aspetto il 15 per iniziare a collaborare» e Ulivieri si dice convinto che non ci sarà commissariamento post elezioni (ANSA). Tradotto: il voto è il 15 dicembre e l'esecutivo ha già deciso che si piegherà a qualunque risultato. Sul campo, l'Italdonne battono 1-0 in Finlandia (Guglielmo; Girelli raddoppia ma il Var annulla) con ritorno sabato a Taranto, e in Coppa Italia Inter-Genoa era in corso mentre scrivevamo: ANSA la segue in diretta, il link è qui sotto.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "Galliani e Malagò verso il voto Figc, tappa dai Dilettanti",
+          "link": "https://www.ansa.it/sito/notizie/sport/2026/12/01/galliani-e-malago-verso-il-voto-figc-tappa-dai-dilettanti_a4cbce83-32bb-4c24-9dd2-b23a5f5ad578.html",
+          "ora": "20:28"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Figc: Ulivieri 'convinto che non ci sarà commissario post elezioni'",
+          "link": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/01/figc-ulivieri-convinto-che-non-ci-sara-commissario-post-elezioni_e53f8e47-5120-45e7-b508-553ac31a676b.html",
+          "ora": "19:39"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Calcio: l'Italdonne vince in Finlandia e si avvicina al Mondiale",
+          "link": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/01/playoff-mondiali-donne-finlandia-italia-0-1_911ecbb6-08c1-4d82-8f93-f0d7d0ba759d.html",
+          "ora": "20:18"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "Coppa Italia: in campo Inter-Genoa 1-0 DIRETTA",
+          "link": "https://www.ansa.it/sito/notizie/sport/2026/12/01/coppa-italia-in-campo-inter-genoa-0-0-diretta_c74b3cc1-8db1-404d-a83e-359624b98fdc.html",
+          "ora": "21:40"
+        }
+      ]
+    },
+    {
+      "titolo": "Campania: De Laurentiis contro «lacci e lacciuoli» e l'Accademia degli orrori",
+      "testo": "Due notizie che nella stessa pagina dicono tutto del rapporto fra sport e istituzioni al Sud. De Laurentiis, da presidente del Bari, chiede alla politica di togliere «lacci e lacciuoli» e di cercare una «strada comune» (ANSA Campania). Nello stesso giorno, sempre su ANSA Campania, la cronaca giudiziaria racconta «L'Accademia degli orrori»: studenti violentati e segregati in una scuola. La prima è una richiesta di semplificazione; la seconda è quello che succede quando la vigilanza non c'è. Il filo, detto senza giri di parole: nel Mezzogiorno la questione non è quanta politica entra nello sport, è quanta ne manca quando servono controlli.",
+      "fonte": [
+        {
+          "nome": "ANSA",
+          "titolo": "Calcio: De Laurentiis 'da politica lacci e lacciuoli, cerchiamo strada comune'",
+          "link": "https://www.ansa.it/campania/notizie/2026/12/01/calcio-de-laurentiis-da-politica-lacci-e-lacciuoli-cerchiamo-strada-comune_eb6b5ac8-742c-41bc-a933-3337d39191c2.html",
+          "ora": "20:31"
+        },
+        {
+          "nome": "ANSA",
+          "titolo": "L'Accademia degli orrori, studenti violentati e segregati",
+          "link": "https://www.ansa.it/campania/notizie/2026/12/01/ansa-laccademia-degli-orrori-studenti-violentati-e-segregati_04baecf4-e05c-4232-ad72-4dba70f6dbf7.html",
+          "ora": "19:38"
+        }
+      ]
+    }
+  ],
+  "numeri": [
+    {
+      "valore": "148",
+      "etichetta": "le notizie di oggi raccolte dal sito alle 22:12, su 7 testate (ANSA 69, Repubblica 29, BBC 26, Euronews 14, Greenme 5, Inside Climate News 4, Carbon Brief 1)"
+    },
+    {
+      "valore": "+5,2%",
+      "etichetta": "il mercato auto italiano a novembre: dodicesimo mese consecutivo in crescita, +8% da inizio anno (ANSA)"
+    },
+    {
+      "valore": "+166,7%",
+      "etichetta": "la crescita di Byd in Italia da gennaio, con una quota vicina al 5% e il quinto posto fra i marchi (ANSA)"
+    },
+    {
+      "valore": "86,41 $",
+      "etichetta": "il petrolio a New York: +4,87% in un giorno, e Milano che chiude in rialzo con Saipem (ANSA)"
+    },
+    {
+      "valore": "207 milioni",
+      "etichetta": "spesi per ~10 mila alloggi studenti in Comuni senza università: dossier Svimez (Repubblica)"
+    },
+    {
+      "valore": "2 °C",
+      "etichetta": "sopra i livelli preindustriali: la prima settimana consecutiva mai registrata (Inside Climate News)"
+    },
+    {
+      "valore": "563",
+      "etichetta": "gli imputati del maxi-processo di El Salvador contro Barrio 18, per i quali è chiesto l'ergastolo (ANSA)"
+    }
+  ],
+  "domani": [
+    "Israele: il mandato di Eisenkot scade il 6 dicembre (prorogabile di due settimane). Da lì si capisce se l'«intesa» dichiarata oggi diventa un governo che giura o un'altra trattativa.",
+    "Figc: il voto è fissato al 15 dicembre. Da verificare se, come prevede Ulivieri, il consiglio si riunisce senza commissariamento e se Abodi si considera già vincolato al risultato.",
+    "Coppa Italia: Inter-Genoa si chiude stasera; sabato il ritorno dell'Italdonne a Taranto sullo 0-1 di Finlandia.",
+    "Bollette: prime giornate di applicazione della delibera Arera sul cambio fornitore in 24 ore. Il test vero sono i tempi reali e gli esclusi, non la data in cui la regola entra in vigore.",
+    "Nvidia: se l'ipotesi Semafor su una quota pubblica viene smentita o confermata da Washington."
+  ],
+  "chiusura": "Questo riepilogo è scritto dalla redazione di MONDO LIVE a partire dalle 148 notizie raccolte stasera alle 22:12 dai feed di ANSA e Repubblica e BBC e Euronews e Greenme e Inside Climate News e Carbon Brief. Nessun titolo è stato tradotto o riscritto: se una nostra affermazione non ti torna nell'originale, hai ragione tu e noi abbiamo sbagliato a sintetizzare.",
+  "modificato": "2026-12-01T22:12:00+01:00"
+}
