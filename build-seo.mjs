@@ -48,7 +48,7 @@ const itTime = ts => new Date((ts | 0) * 1000).toLocaleString("it-IT", {
 const LABELS = {
   mondo: "Mondo", italia: "Italia", politica: "Politica", economia: "Economia",
   tecnologia: "Tecnologia", sport: "Sport", cultura: "Cultura", scienza: "Scienza",
-  clima: "Clima e ambiente", campania: "Campania"
+  clima: "Clima e ambiente"
 };
 
 async function snapshot() {
@@ -190,8 +190,18 @@ ${cell}
 function linkRiepilogo() {
   const ed = leggiEdizioni();
   if (!ed.length) return "";
-  const ultima = ed.map(e => e.data).sort().reverse()[0];
-  return `<p><a href="/riepilogo/${ultima}/">Riepilogo del ${esc(ultima)}: cosa \u00e8 successo oggi, scritto dalla redazione \u2192</a> <span>(archivio: <a href="/riepilogo/">tutte le edizioni</a>)</span></p>`;
+  const ultima = ed.slice().sort((a, b) => String(b.data).localeCompare(String(a.data)))[0];
+  const bella = (() => {
+    try {
+      return new Date(ultima.data + "T12:00:00Z").toLocaleDateString("it-IT",
+        { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    } catch { return ultima.data; }
+  })();
+  // due edizioni diverse dicono due cose diverse: chi l'ha scritte lo si dice in entrambi i casi
+  const testo = ultima.auto
+    ? `Rassegna del ${esc(bella)}: ${ultima.notizie || 0} titoli delle testate di oggi, raccolti dal sito`
+    : `Riepilogo del ${esc(bella)}: cosa \u00e8 successo oggi, scritto dalla redazione`;
+  return `<p><a href="/riepilogo/${esc(ultima.data)}/">${testo} \u2192</a> <span>(archivio: <a href="/riepilogo/">tutte le edizioni</a>)</span></p>`;
 }
 
 function inject(html, begin, end, inner) {
@@ -213,7 +223,13 @@ function sitemap(snap) {
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>`);
-  const extra = ed.length ? "\n" + ed.join("\n") : "";
+  const hub = ed.length ? `  <url>
+    <loc>${SITE}/riepilogo/</loc>
+    <lastmod>${lm.slice(0, 10)}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>` : "";
+  const extra = (hub ? "\n" + hub : "") + (ed.length ? "\n" + ed.join("\n") : "");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>

@@ -8,7 +8,7 @@
   # del momento: così l'HTML che leggono i crawler non invecchia fra una deploy e l'altra.
   # Il "|| true" è voluto: se i feed sono lenti la deploy passa comunque e pubblica la copia
   # già committata in public/, invece di fallire.
-  command = "node build-riepilogo.mjs && node build-seo.mjs || true"
+  command = "node build-riepilogo.mjs && node build-seo.mjs && node build-regioni.mjs || true"
 
 [functions]
   directory = "netlify/functions"

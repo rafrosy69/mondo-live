@@ -10,7 +10,7 @@
 | funzioni live | `api` (route `/api/*`) e `refresh` (schedule `*/20 * * * *`) · runtime `nodejs22.x` · region `cmh` = us-east-2 |
 | deploy | `6b089af9a4c295727300dc12` (SEO + verifica Search Console) in 5,6 s · prima: `6b0882165ea34d645a150663` |
 | SEO live | HTML statico con 40 titoli+link, canonical, og:/twitter:, JSON-LD, `sitemap.xml`, `feed.xml`, `googlee12fb1779d22f381.html` → tutto HTTP 200 |
-| verifica | suite browser **40/40 sul dominio reale**, `/api/health` `{"ok":true,"mode":"netlify"}` (0,28 s), `/api/news` 152 notizie · 10 sezioni · feed 22/22 |
+| verifica | suite browser **56/56 in entrambe le modalità** (+ 22/22 «solo italiano», 23/23 traduttore, **23/23 pagine regionali**, **35/35 archivio per giorno**), `check-deploy.sh` **64 controlli superati / 2 saltati**, `/api/health` `{"ok":true,"mode":"netlify"}` (0,28 s), `/api/news` ~150 notizie · 9 sezioni · feed 28/28 · metà già in italiano · `/api/regioni` 120 notizie da 20 regioni (feed 20/20) · 20 pagine `/regione/<regione>/` + hub `/regioni/` servite con HTTP 200 |
 
 Ripubblicare dopo una modifica (serve un token valido: quello usato per il primo deploy va revocato):
 
@@ -82,7 +82,13 @@ Netlify si collega al repository e fa una nuova deploy a ogni `git push`.
 2. su <https://app.netlify.com/start> → **Import an existing project** → GitHub → `mondo-live`
 3. Netlify legge `netlify.toml` da solo. Controlla questi tre campi e premi **Deploy**:
    - Base directory: la radice
-   - Build command: `node build-riepilogo.mjs && node build-seo.mjs || true` ( arriva già da `netlify.toml`)
+   - Build command: `node build-riepilogo.mjs && node build-seo.mjs && node build-regioni.mjs || true` ( arriva già da `netlify.toml`)
+   - **importante:** il workflow `.github/workflows/deploy.yml` pubblica con `netlify deploy --dir public`
+     **senza `--build`**, quindi la build command di `netlify.toml` non viene eseguita: a rigenerare le
+     pagine ci pensa il passo `rigenera le pagine per Google` del workflow, che ora include anche
+     `node build-regioni.mjs`. Se un giorno le pagine datate (/regione/veneto/2026-11-30/) sparissero,
+     guarda lì: significa che quel passo è andato in errore (è `continue-on-error: true`, non blocca la
+     pubblicazione) oppure che il deploy è stato fatto trascinando la cartella senza rigenerare.
    - Publish directory: `public`
 4. in ~40 secondi hai `https://nome-sito.netlify.app` — apri e verifica.
 

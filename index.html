@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>MONDO LIVE — Notizie vere dal mondo, aggiornate ogni 20 minuti</title>
-<meta name="description" content="Agregatore di notizie reali da ANSA, BBC, Euronews, Carbon Brief. Diviso per sezioni, con articolo integrale leggibile e aggiornamento automatico ogni 20 minuti.">
+<meta name="description" content="Agregatore di notizie reali da ANSA, Repubblica, BBC, Euronews, Carbon Brief. Diviso per sezioni, con articolo integrale leggibile, titoli in inglese tradotti e aggiornamento automatico ogni 20 minuti.">
 <meta name="theme-color" content="#05070d">
 <!--SEO:BEGIN-->
 <!--SEO:END-->
@@ -87,6 +87,12 @@ img{display:block;max-width:100%}
 .nav button{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 15px;border-radius:99px;font-weight:700;font-size:13px;transition:.2s;display:inline-flex;align-items:center;gap:7px}
 .nav button:hover{color:#fff;border-color:var(--border2);transform:translateY(-1px)}
 .nav button.active{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(0,229,255,.25)}
+.regbar{max-width:1280px;margin:8px auto 0;padding:0 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.regbar .rlab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.regbar.on .rlab{color:#fff}
+.regbar select{background:var(--card);border:1px solid var(--border);color:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.regbar select:hover,.regbar select:focus{border-color:var(--cyan);outline:none}
+.regbar .rnote{font-size:12px;color:var(--muted)}
 .nav .dot{width:8px;height:8px;border-radius:50%}
 .nav .n{font-size:11px;color:var(--muted2);font-weight:800}
 .nav button.active .n{color:rgba(255,255,255,.75)}
@@ -114,7 +120,7 @@ img{display:block;max-width:100%}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:99px;width:fit-content;margin-bottom:11px}
 .badge.mondo{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.4)}
 .badge.italia{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.38)}
-.badge.campania{background:rgba(132,204,22,.18);color:#d9f99d;border:1px solid rgba(132,204,22,.38)}
+.badge.regione{background:rgba(167,139,250,.18);color:#ddd6fe;border:1px solid rgba(167,139,250,.4)}
 .badge.politica{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
 .badge.economia{background:rgba(20,184,166,.18);color:#5eead4;border:1px solid rgba(20,184,166,.4)}
 .badge.tecnologia{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.42)}
@@ -123,6 +129,9 @@ img{display:block;max-width:100%}
 .badge.scienza{background:rgba(0,229,255,.14);color:#67e8f9;border:1px solid rgba(0,229,255,.36)}
 .badge.clima{background:rgba(234,179,8,.16);color:#fde047;border:1px solid rgba(234,179,8,.36)}
 .badge.demo{background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.35)}
+.tl{position:relative}
+h2.tl::after,h3.tl::after{content:"tradotto";font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+#tlBtn.off{opacity:.5}
 .lang{font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid var(--border2);color:#e2e8f0}
 .meta{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--muted);font-weight:700;flex-wrap:wrap}
 .meta .src{color:#fff;background:rgba(255,255,255,.08);padding:3px 9px;border-radius:99px;border:1px solid var(--border)}
@@ -276,13 +285,19 @@ footer{border-top:1px solid var(--border);margin-top:28px;background:rgba(5,7,13
     <div class="logo-mark">M</div>
     <div>
       <h1>MONDO <span>LIVE</span></h1>
-      <p>Notizie vere · ANSA · BBC · Euronews</p>
+      <p>Notizie vere · ANSA · Repubblica · BBC · Euronews</p>
     </div>
   </a>
   <div class="search">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     <input id="searchInput" type="text" placeholder="Cerca tra le notizie reali: paese, nome, tema…">
   </div>
+  <button class="btn-ghost" type="button" id="itBtn" title="Nasconde le notizie pubblicate solo in lingua straniera: nastro, sezioni e riepiloghi restano in italiano.">
+    <i>🇮🇹</i> Solo italiano
+  </button>
+  <button class="btn-ghost" type="button" id="tlBtn" title="Traduce i titoli in inglese nel tuo browser: il link punta comunque all'articolo originale.">
+    <i>🌐</i> Titoli in italiano
+  </button>
   <a class="btn-ghost" href="/riepilogo/" title="Dieci righe scritte da noi su cosa è successo oggi">
     <i>🗒</i> Riepilogo del giorno
   </a>
@@ -305,6 +320,12 @@ footer{border-top:1px solid var(--border);margin-top:28px;background:rgba(5,7,13
 </div>
 
 <nav class="nav" id="nav"></nav>
+
+<div class="regbar" id="regbar" hidden>
+  <span class="rlab">🗺️ Regione</span>
+  <select id="regioneSel" aria-label="Scegli la regione"></select>
+  <span class="rnote" id="regNote"></span>
+</div>
 
 <div class="wrap">
   <main>
@@ -379,14 +400,20 @@ footer{border-top:1px solid var(--border);margin-top:28px;background:rgba(5,7,13
 window.imgFallback = imgFallback;
 
 /* =================== STATO =================== */
-const CATS = {mondo:"Mondo",italia:"Italia",campania:"Campania",politica:"Politica",economia:"Economia",
-              tecnologia:"Tecnologia",sport:"Sport",cultura:"Cultura",scienza:"Scienza",clima:"Clima",demo:"Archivio"};
-const CATCOLOR = {mondo:"#3b82f6",italia:"#10b981",campania:"#84cc16",politica:"#ef4444",economia:"#14b8a6",
-                  tecnologia:"#8b5cf6",sport:"#f97316",cultura:"#ec4899",scienza:"#00e5ff",clima:"#eab308",demo:"#94a3b8"};
+const CATS = {mondo:"Mondo",italia:"Italia",politica:"Politica",economia:"Economia",
+              tecnologia:"Tecnologia",sport:"Sport",cultura:"Cultura",scienza:"Scienza",clima:"Clima",regione:"Regione",demo:"Archivio"};
+const CATCOLOR = {mondo:"#3b82f6",italia:"#10b981",politica:"#ef4444",economia:"#14b8a6",
+                  tecnologia:"#8b5cf6",sport:"#f97316",cultura:"#ec4899",scienza:"#00e5ff",clima:"#eab308",regione:"#a78bfa",demo:"#94a3b8"};
 const INTERVAL_MS = 20 * 60 * 1000;
 const $ = id => document.getElementById(id);
 
+let soloIt = true;
+try { soloIt = localStorage.getItem("ml:soloIt") !== "0" } catch (e) {}
+function passLang(n){ return !soloIt || !n.lang || n.lang === "it" }
+function onlyLang(list){ return list.filter(passLang) }
 let NEWS = [], meta = {feeds_ok:0, feeds_total:0, sources:[], generated:0};
+let REGI = [], regPronte = false, activeReg = "tutte";
+let regMeta = {per:[], vuote:[], feeds_ok:0, feeds_total:0, total:0, errore:null};
 let activeCat = "tutte", query = "";
 let nextUpdate = Date.now() + INTERVAL_MS, lastUpdateTime = Date.now();
 let isRefreshing = false, liveMode = null, artCache = new Map();
@@ -462,8 +489,55 @@ async function loadArticle(it){
 /* =================== RENDER =================== */
 function norm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u0308]/g,""); }
 function useHero(){ return !query && filtered().length > 6; }
+/* Appena apri il sito le notizie in italiano vengono per prime: il nastro, la hero e le
+   sezioni le mettono sopra a quelle straniere, e l'ora resta l'ordinamento secondario. */
+function isIt(n){ return !n.lang || n.lang === "it" }
+function itFirst(list){
+  return list.sort((a,b) => (Number(!isIt(a)) - Number(!isIt(b))) || ((a.mins||0) - (b.mins||0)));
+}
+function inRegione(){ return activeReg !== "tutte" }
+/* l'indirizzo della pagina pubblicata (indicizzata da Google) per una regione */
+function plural(n, sing, plur){ return n === 1 ? sing : plur }
+/* Le pagine datate le genera la CI: non sappiamo se c'erano quando l'app e' stata pubblicata.
+   Una HEAD sull'indice dell'archivio costa zero e dice la verita'; se manca, niente link. */
+const archProvato = {}, archC_e = {};
+function archScopri(slug){
+  if (!slug || archProvato[slug]) return;
+  archProvato[slug] = true;
+  try {
+    fetch("/regione/" + slug + "/archivio/", { method: "HEAD", cache: "no-store" })
+      .then(r => { if (r && r.ok) { archC_e[slug] = true; if (activeReg && regSlug(activeReg) === slug) renderRegBar() } })
+      .catch(() => {});
+  } catch (e) {}
+}
+function regSlug(nome){
+  return String(nome || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function regPagina(nome){ return "/regione/" + regSlug(nome) + "/" }
+function siamoSuPagina(){ return /^\/regione\//.test(location.pathname) }
+function regDaUrl(){
+  // /regione/veneto/ e index.html?regione=veneto sono lo stesso stato: chi condivide il link
+  // atterra sulla vista giusta, e la pagina statica idratata resta su quella regione
+  let slug = "";
+  try{
+    const m = location.pathname.match(/\/regione\/([a-z0-9-]+)\/?$/i);
+    slug = m ? m[1] : (new URLSearchParams(location.search).get("regione") || "");
+  }catch(e){ return "" }
+  if (!slug) return "";
+  const r = (regMeta.per || []).find(x => regSlug(x.regione) === slug);
+  return r ? r.regione : "";
+}
+function regFonte(){ const r = (regMeta.per || []).find(x => x.regione === activeReg); return r ? r.source : "ANSA" }
+function regList(){
+  let l = REGI.filter(n => n.regione === activeReg);
+  if (soloIt) l = l.filter(passLang);
+  if (query){ const q = norm(query); l = l.filter(n => norm(n.title + " " + (n.lead||"")).includes(q)); }
+  return l;
+}
 function filtered(){
-  let list = NEWS.slice().sort((a,b) => (a.mins||0) - (b.mins||0));
+  if (inRegione()) return regList();
+  let list = itFirst(onlyLang(NEWS.slice()));
   if (activeCat !== "tutte") list = list.filter(n => n.cat === activeCat);
   if (query){ const q = norm(query);
     list = list.filter(n => norm(n.title + " " + (n.lead||"") + " " + (CATS[n.cat]||"") + " " + (n.source||"")).includes(q)); }
@@ -499,27 +573,116 @@ function renderHero(){
   hero.innerHTML = `
     <article class="hero-main" data-id="${a.id}" tabindex="0" role="button" aria-label="Leggi l'articolo">
       ${t(a)}${badgeHTML(a.cat, a.lang)}
-      <h2>${esc(a.title)}</h2>
+      <h2 data-tl="${a.id}">${esc(a.title)}</h2>
       <p>${esc(a.lead || "Apri per leggere il testo completo dell'articolo.")}</p>
       ${cardMeta(a)}${hint}
     </article>
     <div class="hero-side">
-      ${b ? `<article class="hero-card" data-id="${b.id}" tabindex="0" role="button">${t(b)}${badgeHTML(b.cat,b.lang)}<h3>${esc(b.title)}</h3>${cardMeta(b)}</article>` : ""}
-      ${c ? `<article class="hero-card" data-id="${c.id}" tabindex="0" role="button">${t(c)}${badgeHTML(c.cat,c.lang)}<h3>${esc(c.title)}</h3>${cardMeta(c)}</article>` : ""}
+      ${b ? `<article class="hero-card" data-id="${b.id}" tabindex="0" role="button">${t(b)}${badgeHTML(b.cat,b.lang)}<h3 data-tl="${b.id}">${esc(b.title)}</h3>${cardMeta(b)}</article>` : ""}
+      ${c ? `<article class="hero-card" data-id="${c.id}" tabindex="0" role="button">${t(c)}${badgeHTML(c.cat,c.lang)}<h3 data-tl="${c.id}">${esc(c.title)}</h3>${cardMeta(c)}</article>` : ""}
     </div>`;
 }
+/* Se le notizie non sono arrivate (API giu', rete morta) l'elenco prerenderizzato che
+   Google vede resta dov'e': una lista di qualche ora e' piu' onesta di una pagina bianca. */
+function nienteDaMostrare(){ return !liveMode && (!regPronte || !REGI.length) }
+/* =================== REGIONI (20 edizioni locali) ===================
+   Arrivano da /api/regioni: uno snapshot a parte, cosi' la home non deve aspettare
+   venti feed in piu' per mostrarsi. Se il servizio non risponde la barra lo dice,
+   e le sezioni nazionali restano intatte. */
+async function loadRegioni(force){
+  try{
+    const d = await api("/api/regioni" + (force ? "?fresh=1" : ""));
+    if (!d || !Array.isArray(d.regioni)) throw new Error("payload regionale senza `regioni`");
+    const list = [];
+    d.regioni.forEach(r => (r.items || []).forEach(it => list.push(it)));
+    REGI = list;
+    regMeta = {
+      per: d.regioni.map(r => ({ regione: r.regione, n: (r.items || []).length, source: r.source })),
+      vuote: d.vuote || [], feeds_ok: d.feeds_ok || 0, feeds_total: d.feeds_total || 0,
+      total: d.total || list.length, errore: null
+    };
+    // se la regione scelta non e' piu' disponibile, si torna alle sezioni
+    if (inRegione() && !regMeta.per.some(r => r.regione === activeReg)) activeReg = "tutte";
+  }catch(e){
+    REGI = []; activeReg = "tutte";
+    regMeta = {per:[], vuote:[], feeds_ok:0, feeds_total:0, total:0, errore:String((e && e.message) || e).slice(0, 90)};
+  }
+  regPronte = true;
+  const daUrl = regDaUrl();
+  if (daUrl && daUrl !== activeReg) activeReg = daUrl;
+  renderRegBar(); renderHero(); renderGrid(); renderTicker();
+  // le notizie nazionali sono arrivate: l'elenco in chiaro a questo punto e' di troppo
+  if (liveMode) { const el = $("ssr"); if (el) el.remove() }
+}
+function setReg(r){
+  activeReg = r || "tutte";
+  if (inRegione()) activeCat = "tutte";        // la vista regione non e' una sezione: il menu si azzera
+  renderNav(); renderRegBar(); renderHero(); renderGrid(); renderTicker();
+  const t = $("gridTitle");
+  // non tutti i contesti hanno il layout (test, no-JS): lo scroll e' un di piu', mai un obbligo
+  if (t && inRegione() && typeof t.scrollIntoView === "function") t.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+function renderRegBar(){
+  const bar = $("regbar"), sel = $("regioneSel");
+  if (!bar || !sel) return;
+  if (!liveMode && !REGI.length){ bar.hidden = true; return; }      // demo offline: niente regioni da mostrare
+  bar.hidden = false;
+  bar.classList.toggle("on", inRegione());
+  const per = regMeta.per || [];
+  const testa = per.length
+    ? "Tutte le regioni · " + REGI.length + " notizie"
+    : (regMeta.errore ? "Regioni: servizio non disponibile" : "Regioni · caricamento…");
+  let html = `<option value="tutte">${testa}</option>`;
+  for (const r of per){
+    html += `<option value="${esc(r.regione)}"${r.regione === activeReg ? " selected" : ""}>` +
+            `${esc(r.regione)} · ${r.n ? r.n + " " + plural(r.n, "notizia", "notizie") : "nessuna"}</option>`;
+  }
+  sel.innerHTML = html;
+  const nota = $("regNote");
+  if (nota){
+    const A = 'style="color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(0,229,255,.3)"';
+    if (regMeta.errore) nota.textContent = "le 20 edizioni locali non rispondono: riprovo al prossimo aggiornamento";
+    else if (inRegione()){
+      const quante = REGI.filter(n => n.regione === activeReg).length;
+      const q = quante + " " + plural(quante, "notizia", "notizie");
+      const arch = archC_e[regSlug(activeReg)]
+        ? " · <a href=\"" + regPagina(activeReg).replace(/\/$/, "") + "/archivio/\" title=\"le notizie dei giorni scorsi, una pagina per ogni giorno\" " + A + ">archivio dei giorni scorsi</a>" : "";
+      nota.innerHTML = "fonte " + esc(regFonte()) + " · " + q + (siamoSuPagina()
+        ? " di oggi · <a href=\"/regioni/\" " + A + ">le altre regioni</a>"
+        : " · <a href=\"" + regPagina(activeReg) + "\" title=\"pagina con le notizie di oggi, leggibile anche senza JavaScript\" " + A + ">pagina di oggi</a>") + arch;
+      archScopri(regSlug(activeReg));
+    } else nota.innerHTML = "20 edizioni locali · ANSA e Il Friuli · scegli una regione · <a href=\"/regioni/\" " + A + ">tutte le pagine</a>";
+  }
+}
+
 function renderGrid(){
   const list = filtered(), grid = $("grid");
-  $("gridTitle").textContent = activeCat === "tutte" ? "Ultime notizie da tutte le sezioni" : "Sezione " + CATS[activeCat];
-  $("gridCount").textContent = list.length + " notizie";
-  $("empty").style.display = list.length ? "none" : "block";
+  $("gridTitle").textContent = inRegione() ? activeReg
+    : (activeCat === "tutte" ? "Ultime notizie da tutte le sezioni" : "Sezione " + CATS[activeCat]);
+  $("gridCount").textContent = list.length + " " + plural(list.length, "notizia", "notizie") +
+    (inRegione() ? " da " + regFonte() + " · ultime 48 ore" : (soloIt ? " in italiano" : ""));
+  const emp = $("empty");
+  if (list.length) emp.style.display = "none";
+  else {
+    emp.style.display = "block";
+    const hidden = NEWS.filter(n => (activeCat === "tutte" || n.cat === activeCat) && !passLang(n)).length;
+    const B = 'id="emptyAll" type="button" style="background:none;border:0;padding:0;color:var(--cyan);text-decoration:underline;cursor:pointer;font:inherit"';
+    if (inRegione()){
+      const BR = 'id="regRicarica" type="button" style="background:none;border:0;padding:0;color:var(--cyan);text-decoration:underline;cursor:pointer;font:inherit"';
+      emp.innerHTML = `<b>L'edizione ${esc(activeReg)} non ha notizie nelle ultime 48 ore</b>` +
+        (regMeta.errore ? `Il servizio ha risposto: ${esc(regMeta.errore)}. ` : "") +
+        `Puoi <button ${BR}>ricaricare adesso</button> o scegliere un'altra regione.`;
+    } else emp.innerHTML = (soloIt && hidden)
+      ? `<b>In questa sezione, adesso, non c'è nulla in italiano</b>Le ${hidden} notizie disponibili sono di testate straniere e il filtro 🇮🇹 <b>Solo italiano</b> le sta nascondendo. <button ${B}>mostrale</button>`
+      : `<b>Nessuna notizia trovata</b>Cambia parola chiave o sezione.`;
+  }
   const from = useHero() ? 3 : 0;                 // con la ricerca attiva nessuna card va sprecata
   grid.innerHTML = list.slice(from, from + 36).map((n,i) => `
     <article class="card ${isRead(n.id)?"readed":""}" data-id="${n.id}" tabindex="0" role="button" style="animation-delay:${Math.min(i*45,420)}ms">
       ${thumb(n) ? `<img class="card-img" src="${thumb(n)}" data-src="${esc(n.img)}" alt="" loading="lazy" onerror="imgFallback(this)">` : ""}
       <div class="card-body">
         ${badgeHTML(n.cat, n.lang)}
-        <h3>${esc(n.title)}</h3>
+        <h3 data-tl="${n.id}">${esc(n.title)}</h3>
         <p>${esc((n.lead || "").slice(0,168)) || "Apri la scheda per il testo integrale."}</p>
         ${cardMeta(n)}
       </div>
@@ -527,9 +690,10 @@ function renderGrid(){
     </article>`).join("");
 }
 function renderTicker(){
-  const top = NEWS.slice().sort((a,b)=>(a.mins||0)-(b.mins||0)).slice(0,10);
+  let top = itFirst(onlyLang(NEWS.slice())).slice(0,10);
+  if (!top.length) top = itFirst(NEWS.slice()).slice(0,10);   // meglio inglese che nastro vuoto
   if (!top.length) return;
-  const items = top.map(n => `<span data-id="${n.id}" title="Clicca per leggere"><b>●</b> ${esc(n.title)}</span>`).join("");
+  const items = top.map(n => `<span data-id="${n.id}" data-tl="${n.id}" title="Clicca per leggere"><b>●</b> ${esc(n.title)}</span>`).join("");
   $("tickerInner").innerHTML = items + items;
 }
 function renderSources(){
@@ -542,10 +706,176 @@ function renderSources(){
     ? `<span class="ok">●</span> ${meta.feeds_ok}/${meta.feeds_total} feed attivi · fonti: ${meta.sources.join(", ")}`
     : `<span style="color:var(--amber)">●</span> Feed non raggiungibili: in visione l'archivio dimostrativo locale`;
 }
+/* =================== TRADUTTORE DEI TITOLI ===================
+   Solo le notizie la cui lingua non e' l'italiano. Traduce NEL BROWSER di chi legge,
+   col servizio pubblico MyMemory: nessuna chiave API nel codice e nessun testo dei
+   feed che passa dai nostri server. Tre regole oneste:
+     1) se il servizio non risponde o finisce la quota, il titolo resta IN INGLESE:
+        non inventiamo niente e non mostriamo mezzo articolo spacciato per intero;
+     2) il link punta sempre all'articolo della testata, e il titolo originale resta
+        leggibile passandoci sopra il mouse ("Titolo originale: ...");
+     3) ogni titolo si traduce una volta sola e resta in localStorage: le visite
+        successive non consumano nulla. In header c'e' l'interruttore ON/OFF. */
+const TL_NS = "ml:v1:", TL_OFF = "ml:off", TL_MAX = 140;   // sola rete per apertura: protegge dai loop, non blocca il click "Traduci"
+const tlMem = new Map(), tlQ = [];
+let tlPumping = false, tlSent = 0, tlBlocked = false;
+function tlHash(t){ let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) }
+function tlOn(){ try { return localStorage.getItem(TL_OFF) !== "1" } catch (e) { return true } }
+/* Il servizio gratuito da' una quota piccola per singolo visitatore: quando la finisce
+   (HTTP 429) non ha senso insistere per tutta la visita. Mettiamo in pausa la traduzione
+   per 6 ore, con scritto perche': i titoli restano in inglese, tutto il resto funziona. */
+const TL_COOL = "ml:cool";
+function tlPause(){
+  tlBlocked = true;
+  try { localStorage.setItem(TL_COOL, String(Date.now() + 6 * 3600e3)) } catch (e) {}
+  try { tlSyncBtn() } catch (e) {}        // l'etichetta deve cambiare subito, non al prossimo giro
+}
+function tlCoolLeft(){
+  try { const t = (+localStorage.getItem(TL_COOL) || 0) - Date.now(); return t > 0 ? Math.ceil(t / 60000) : 0 } catch (e) { return 0 }
+}
+function tlPeek(t){
+  const k = TL_NS + tlHash(t);
+  if (tlMem.has(k)) return tlMem.get(k);
+  try { const v = localStorage.getItem(k); if (v) { tlMem.set(k, v); return v } } catch (e) {}
+  return null;
+}
+function tlPut(t, tr){
+  const k = TL_NS + tlHash(t); tlMem.set(k, tr);
+  try { localStorage.setItem(k, tr) } catch (e) {}
+}
+function tlAsk(txt, prio){
+  return new Promise(res => {
+    const t = (txt || "").replace(/\s+/g, " ").trim();
+    if (t.length < 14) return res(null);
+    const hit = tlPeek(t); if (hit) return res(hit);
+    // prio = l'ha chiesta l'utente (pulsante nel lettore): non deve aspettare i 60 titoli
+    tlQ[prio ? "unshift" : "push"]([t, res]); tlPump();
+  });
+}
+async function tlPump(){
+  if (tlPumping) return;
+  tlPumping = true;
+  while (tlQ.length){
+    const job = tlQ.shift(), txt = job[0];
+    if (tlBlocked || tlCoolLeft() || tlSent >= TL_MAX) { job[1](null); continue }
+    tlSent++;
+    let tr = null, quota = false;
+    try {
+      const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(txt.slice(0, 400)) + "&langpair=en|it", { signal: AbortSignal.timeout(9000) });
+      if (!r.ok) { tlPause(); job[1](null); continue }        // 429/5xx: quota finita, ci fermiamo da soli
+      const j = await r.json();
+      if (j && j.responseStatus === 200 && j.responseData && j.responseData.translatedText) tr = j.responseData.translatedText;
+      quota = !!(j && (j.quotaFinished || j.responseStatus === 429 || j.responseStatus === 403));
+    } catch (e) {}
+    // scartiamo cio' che non sembra una traduzione (markup, url,risposta spropositata)
+    if (tr) {                                  // il servizio a volte avvolge il testo in <p>/<br>: saniamo
+      tr = tr.replace(/<br\s*\/?>/gi, " ")
+             .replace(/<\/?(?:p|div|span|b|i|em|strong|u)\b[^>]*>/gi, "")
+             .replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+             .replace(/\s+/g, " ").trim();
+    }
+    // se resta markup o url, o la risposta e' sproporzionata, mostriamo l'inglese: niente testo dubbio
+    if (!tr || /https?:\/\/|<[a-z]|&#\d+;/.test(tr) || tr.length > txt.length * 2.6) { job[1](null); if (quota) tlPause(); continue }
+    tlPut(txt, tr); job[1](tr);
+    await new Promise(r => setTimeout(r, 140));
+  }
+  tlPumping = false;
+}
+function tlShow(el, orig, tr){
+  el.textContent = tr; el.dataset.orig = orig;
+  el.title = "Titolo originale: " + orig; el.classList.add("tl");
+}
+function tlApply(root){
+  if (!tlOn()) return;
+  (root || document).querySelectorAll("[data-tl]").forEach(el => {
+    if (el.dataset.tlState) return;
+    const it = NEWS.find(x => String(x.id) === el.getAttribute("data-tl"));
+    if (!it || it.lang !== "en" || !it.title) return;
+    const hit = tlPeek(it.title);
+    if (hit) { tlShow(el, it.title, hit); el.dataset.tlState = "1"; return }
+    el.dataset.tlState = "attesa";
+    tlAsk(it.title).then(tr => {
+      if (tr) { tlShow(el, it.title, tr); el.dataset.tlState = "1" } else { delete el.dataset.tlState }
+    });
+  });
+}
+function itSyncBtn(){
+  const b = $("itBtn"); if (!b) return;
+  b.classList.toggle("off", !soloIt);
+  b.setAttribute("aria-pressed", soloIt ? "true" : "false");
+  const esteri = NEWS.filter(n => n.lang && n.lang !== "it").length;
+  b.innerHTML = "<i>🇮🇹</i> Solo italiano: " + (soloIt ? "ON" : "OFF") + (soloIt && esteri ? ` · ${esteri} in altra lingua nascoste` : "");
+  b.title = soloIt
+    ? "Le notizie pubblicate solo in lingua straniera sono nascoste (le vedi di nuovo con un click)."
+    : "Mostro anche le testate straniere: i titoli in inglese vengono tradotti dal pulsante 🌐.";
+}
+function tlSyncBtn(){
+  const b = $("tlBtn"); if (!b) return;
+  const on = tlOn();
+  b.classList.toggle("off", !on);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  const cool = on ? tlCoolLeft() : 0;
+  b.innerHTML = "<i>🌐</i> Titoli in italiano: " + (on ? (cool ? "in pausa" : "ON") : "OFF") + (cool ? " · riprovo tra " + cool + " min" : "");
+  b.title = on
+    ? (tlCoolLeft() ? "Il servizio gratuito ha finito la quota per il tuo indirizzo IP: riproviamo tra " + tlCoolLeft() + " minuti. Nel frattempo i titoli restano in inglese." : "Traduzione attiva: sotto ogni titolo inglese c'e' la versione italiana (il link resta quello della testata).")
+    : "Traduzione spenta: vedi i titoli originali in inglese.";
+}
+async function traduciArticolo(btn){
+  const n = currentArticle; if (!n) return;
+  const title = $("rdTitle");
+  const paras = Array.prototype.slice.call(document.querySelectorAll("#rdBody .reader-text p"), 0, 14);
+  const nodes = [title].concat(paras).filter(Boolean);
+  if (btn && btn.dataset.done === "1"){                    // secondo click: si torna all'inglese
+    nodes.forEach(el => { if (el.dataset.orig) { el.textContent = el.dataset.orig; delete el.dataset.orig; el.classList.remove("tl") } });
+    document.querySelectorAll("#rdTlNote").forEach(x => x.remove());
+    btn.dataset.done = ""; btn.textContent = "🌐 Traduci in italiano"; return;
+  }
+  if (btn) btn.textContent = "Traduco…";
+  const out = await Promise.all(nodes.map(el => tlAsk(el.textContent, true)));
+  let ok = 0;
+  nodes.forEach((el, i) => {
+    const tr = out[i]; if (!tr) return;
+    el.dataset.orig = el.textContent; el.textContent = tr; el.classList.add("tl"); ok++;
+  });
+  if (btn){
+    btn.dataset.done = ok ? "1" : "";
+    btn.textContent = ok ? "↩ Ritorna all'inglese" : "Traduzione non disponibile ora";
+  }
+  if (!ok){ showToast("Il servizio di traduzione non ha risposto: resta il testo originale"); return }
+  const body = document.querySelector("#rdBody .reader-text");
+  if (body && !document.getElementById("rdTlNote")){
+    const note = document.createElement("div");
+    note.className = "reader-note"; note.id = "rdTlNote";
+    note.textContent = "Traduzione automatica di " + ok + " parti, fatta nel tuo browser: non e' il testo della testata. Per l'originale usa il link qui sopra.";
+    body.before(note);
+  }
+  showToast("Titoli tradotti: " + ok + " parti");
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest ? e.target.closest("#itBtn,#emptyAll,#regRicarica") : null;
+  if (g && g.id === "regRicarica") { loadRegioni(true); showToast("Ricarico le 20 edizioni regionali…"); return; }
+  if (g) {
+    soloIt = g.id === "emptyAll" ? false : !soloIt;
+    try { localStorage.setItem("ml:soloIt", soloIt ? "1" : "0") } catch (err) {}
+    renderAll();
+    showToast(soloIt ? "🇮🇹 Mostro solo le notizie in italiano" : "🌍 Mostro anche le testate straniere");
+    return;
+  }
+  const t = e.target.closest ? e.target.closest("#tlBtn") : null;
+  if (!t) return;
+  try { localStorage.setItem(TL_OFF, tlOn() ? "1" : "0"); if (tlOn()) localStorage.removeItem(TL_COOL) } catch (err) {}
+  tlBlocked = false;   // se l'utente riaccende di proposito, gli lasciamo riprovare subito
+  renderAll();
+  showToast(tlOn() ? "Traduzione titoli: ON" : "Traduzione titoli: OFF");
+});
+
 function renderAll(){
   renderNav(); renderHero(); renderGrid(); renderTicker(); renderSources();
-  // il blocco prerenderizzato serve solo a crawler e no-JS: l'app vera lo sostituisce
-  const ssrEl = $("ssr"); if (ssrEl) ssrEl.remove();
+  tlApply(); tlSyncBtn(); itSyncBtn(); renderRegBar();
+  // il blocco prerenderizzato serve solo a crawler e no-JS: l'app vera lo sostituisce —
+  // ma non lo tocca se non ha niente da mettere al suo posto
+  const ssrEl = $("ssr");
+  if (ssrEl && !nienteDaMostrare()) ssrEl.remove();
   $("lastUpd").textContent = "Ultimo aggiornamento: " +
     new Date(lastUpdateTime).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 }
@@ -577,6 +907,7 @@ async function refreshNews(auto){
   $("grid").innerHTML = Array(6).fill(`<div class="card skeleton"><div class="sk" style="height:150px;border-radius:0"></div><div class="card-body"><div class="sk" style="width:80px;height:20px;border-radius:99px"></div><div class="sk" style="width:100%;margin-top:13px"></div><div class="sk" style="width:70%;margin-top:9px"></div></div></div>`).join("");
   artCache.clear();
   await loadNews(true);
+  loadRegioni(true);                    // stesso ciclo di 20 minuti, ma senza bloccare il resto
   btn.classList.remove("spinning"); btn.disabled = false; isRefreshing = false;
   const newest = NEWS.filter(n=>!n.demo).sort((a,b)=>a.mins-b.mins)[0];
   showToast((auto ? "✅ Aggiornamento automatico" : "✅ Aggiornato") + " · " + NEWS.length + " notizie" +
@@ -606,7 +937,7 @@ function loadingShell(n){
 }
 
 async function openReader(id){
-  const n = NEWS.find(x => String(x.id) === String(id));
+  const n = NEWS.find(x => String(x.id) === String(id)) || REGI.find(x => String(x.id) === String(id));
   if (!n) return;
   currentArticle = n; stopTTS();
   loadingShell(n);
@@ -652,12 +983,14 @@ function renderReader(n, art, err){
       </div>
     </div>
     ${err ? `<div class="reader-note">⚠️ Non sono riuscito a scaricare il testo integrale (${esc(err.message||"errore di rete")}). Qui sopra c'è l'occhiello del feed: apri l'articolo originale per la versione completa.</div>` : ""}
+    ${!err && (a.chars || 0) < 400 ? `<div class="reader-note">ℹ️ Questa testata pubblica il testo solo nella sua pagina (lo carica con JavaScript, oppure è riservato): qui sopra c'è l'occhiello del suo feed. Per l'articolo completo usa il link qui sotto — è la pagina vera di ${esc(n.source || "la testata")}.</div>` : ""}
     ${n.demo ? `<div class="reader-note">ℹ️ Stai vedendo l'archivio dimostrativo locale: i feed reali non erano raggiungibili. Il testo qui non è una notizia pubblicata.</div>` : ""}
     <div class="reader-text">${body}</div>
     <div class="reader-tags">${tagsOf(n).map(t => `<span>#${esc(t)}</span>`).join("")}</div>
     <div class="reader-actions">
       ${n.link ? `<a class="ra-btn" href="${esc(n.link)}" target="_blank" rel="noopener">🔗 Leggi su ${esc(srcHost || "fonte originale")} ↗</a>`
                : `<a class="ra-btn" href="https://www.google.com/search?q=${encodeURIComponent(n.title)}" target="_blank" rel="noopener">🔗 Cerca la notizia ↗</a>`}
+      ${n.lang === "en" ? `<button class="ra-btn ghost" id="rdTl">🌐 Traduci in italiano</button>` : ""}
       <button class="ra-btn ghost" id="rdMark">${isRead(n.id) ? "✓ Letto — annulla" : "Segna come letto"}</button>
       <button class="ra-btn ghost" id="rdShare">📤 Condividi</button>
       <button class="ra-btn ghost" id="rdNext">Prossima →</button>
@@ -721,6 +1054,8 @@ function wire(){
     if ($("reader").classList.contains("open") && e.key === "ArrowRight") nextArticle();
   });
   $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-cat]"); if (b) setCat(b.dataset.cat); });
+  const selReg = $("regioneSel");
+  if (selReg) selReg.addEventListener("change", () => setReg(selReg.value));
   $("searchInput").addEventListener("input", e => { query = e.target.value.trim(); renderHero(); renderGrid(); });
   $("refreshBtn").addEventListener("click", () => refreshNews(false));
   $("rdClose").addEventListener("click", closeReader);
@@ -749,10 +1084,11 @@ function wire(){
       return;
     }
     if (e.target.closest("#rdNext")) nextArticle();
+    if (e.target.closest("#rdTl")) traduciArticolo(e.target.closest("#rdTl"));
   });
   window.addEventListener("resize", updateReaderProgress);
 }
-function setCat(c){ activeCat = c; renderNav(); renderHero(); renderGrid(); renderSources(); }
+function setCat(c){ activeCat = c; activeReg = "tutte"; renderNav(); renderRegBar(); renderHero(); renderGrid(); renderSources(); }
 function nextArticle(){
   const list = filtered();
   const i = list.findIndex(x => String(x.id) === String(currentArticle && currentArticle.id));
@@ -776,7 +1112,7 @@ const DEMO = [
 applyRdSize();
 wire();
 renderAll();
-loadNews(false);
+loadNews(false).then(() => { if (liveMode) loadRegioni(false); });   // le regioni arrivano dopo la home
 loadMeteo();
 const METEO_Q = "https://api.open-meteo.com/v1/forecast?latitude=40.6824&longitude=14.768" +
   "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation" +

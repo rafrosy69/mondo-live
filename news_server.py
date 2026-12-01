@@ -39,9 +39,10 @@ IMG_TTL = 12 * 60 * 60
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 ALLOW_HOSTS = {
-    "ansa.it", "bbci.co.uk", "bbc.co.uk", "euronews.com",
+    "ansa.it", "repubblica.it", "ilfattoquotidiano.it", "greenme.it", "ilfriuli.it", "bbci.co.uk", "bbc.co.uk", "euronews.com",
     "carbonbrief.org", "insideclimatenews.org", "open-meteo.com",
 }
+LANG_IT = {"ANSA", "Repubblica", "Il Fatto Quotidiano", "Greenme", "Greenme", "Euronews IT"}   # gia' in italiano, non serve tradurli
 MAX_BODY_CHARS = 11000
 
 # ------------------------------------------------------------------- feed
@@ -54,25 +55,62 @@ FEEDS = [
     ("https://feeds.bbci.co.uk/news/world/africa/rss.xml", "mondo", "BBC"),
     ("https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml", "mondo", "BBC"),
     ("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", "mondo", "ANSA"),
+    ("https://www.repubblica.it/rss/esteri/rss2.0.xml", "mondo", "Repubblica"),
     ("https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", "italia", "ANSA"),
     ("https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "politica", "ANSA"),
     ("https://www.euronews.com/rss?channel=politics", "politica", "Euronews"),
+    ("https://www.repubblica.it/rss/politica/rss2.0.xml", "politica", "Repubblica"),
     ("https://www.ansa.it/sito/notizie/economia/economia_rss.xml", "economia", "ANSA"),
     ("https://feeds.bbci.co.uk/news/business/rss.xml", "economia", "BBC"),
+    ("https://www.repubblica.it/rss/economia/rss2.0.xml", "economia", "Repubblica"),
     ("https://www.ansa.it/sito/notizie/tecnologia/tecnologia_rss.xml", "tecnologia", "ANSA"),
     ("https://feeds.bbci.co.uk/news/technology/rss.xml", "tecnologia", "BBC"),
+    ("https://www.repubblica.it/rss/tecnologia/rss2.0.xml", "tecnologia", "Repubblica"),
     ("https://www.ansa.it/sito/notizie/sport/sport_rss.xml", "sport", "ANSA"),
     ("https://feeds.bbci.co.uk/sport/rss.xml", "sport", "BBC"),
     ("https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml", "cultura", "ANSA"),
+    ("https://www.repubblica.it/rss/spettacoli-e-cultura/rss2.0.xml", "cultura", "Repubblica"),
     ("https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "scienza", "BBC"),
     ("https://www.euronews.com/rss?channel=green", "clima", "Euronews"),
     ("https://www.carbonbrief.org/feed/", "clima", "Carbon Brief"),
     ("https://insideclimatenews.org/feed/", "clima", "Inside Climate News"),
-    ("https://www.ansa.it/campania/notizie/campania_rss.xml", "campania", "ANSA"),
+    ("https://www.repubblica.it/rss/ambiente/rss2.0.xml", "clima", "Repubblica"),
+    ("https://www.greenme.it/feed/", "clima", "Greenme"),
 ]
+# alcuni feed mischiano gli argomenti: questo filtro evita che una testata generalista
+# riempia la sezione "clima" con pezzi di cronaca o lifestyle
+FEED_ONLY = {"https://www.greenme.it/feed/": re.compile(r"(energia|ambiente|green-economy|mobilita|rifiuti|acqua|clima|natura|rinnovabili|efficienza-energetica)", re.I)}
+
 PER_FEED = 14          # item massimi per feed
 PER_CAT = 22           # item massimi per sezione
 MAX_AGE = 48 * 3600    # tiene solo le notizie delle ultime 48 ore
+
+# --------------------------------------------------------------------- regioni italiane
+# Un'edizione regionale reale per ciascuna delle 20 regioni. Non finiscono nelle sezioni:
+# servono alla vista "Regione" (/api/regioni), cosi' la home resta leggera.
+REGIONI = [
+    ("Abruzzo", "https://www.ansa.it/abruzzo/notizie/abruzzo_rss.xml", "ANSA"),
+    ("Basilicata", "https://www.ansa.it/basilicata/notizie/basilicata_rss.xml", "ANSA"),
+    ("Calabria", "https://www.ansa.it/calabria/notizie/calabria_rss.xml", "ANSA"),
+    ("Campania", "https://www.ansa.it/campania/notizie/campania_rss.xml", "ANSA"),
+    ("Emilia-Romagna", "https://www.ansa.it/emiliaromagna/notizie/emiliaromagna_rss.xml", "ANSA"),
+    ("Friuli-Venezia Giulia", "https://www.ilfriuli.it/feed/", "Il Friuli"),
+    ("Lazio", "https://www.ansa.it/lazio/notizie/lazio_rss.xml", "ANSA"),
+    ("Liguria", "https://www.ansa.it/liguria/notizie/liguria_rss.xml", "ANSA"),
+    ("Lombardia", "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml", "ANSA"),
+    ("Marche", "https://www.ansa.it/marche/notizie/marche_rss.xml", "ANSA"),
+    ("Molise", "https://www.ansa.it/molise/notizie/molise_rss.xml", "ANSA"),
+    ("Piemonte", "https://www.ansa.it/piemonte/notizie/piemonte_rss.xml", "ANSA"),
+    ("Puglia", "https://www.ansa.it/puglia/notizie/puglia_rss.xml", "ANSA"),
+    ("Sardegna", "https://www.ansa.it/sardegna/notizie/sardegna_rss.xml", "ANSA"),
+    ("Sicilia", "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "ANSA"),
+    ("Toscana", "https://www.ansa.it/toscana/notizie/toscana_rss.xml", "ANSA"),
+    ("Trentino-Alto Adige", "https://www.ansa.it/trentino/notizie/trentino_rss.xml", "ANSA"),
+    ("Umbria", "https://www.ansa.it/umbria/notizie/umbria_rss.xml", "ANSA"),
+    ("Valle d'Aosta", "https://www.ansa.it/valledaosta/notizie/valledaosta_rss.xml", "ANSA"),
+    ("Veneto", "https://www.ansa.it/veneto/notizie/veneto_rss.xml", "ANSA"),
+]
+PER_REGIONE = 6          # notizie per regione nella vista "Regione"
 
 # ------------------------------------------------------------------- limiti per IP
 _rlimit = {}
@@ -213,7 +251,7 @@ def parse_feed(xml_text, cat, source):
             lead = lead[:317].rstrip() + "…"
         out.append({
             "cat": cat, "source": source, "title": title, "link": link,
-            "lead": lead, "ts": ts, "lang": "it" if source == "ANSA" else "en",
+            "lead": lead, "ts": ts, "lang": "it" if source in LANG_IT else "en",
         })
         if len(out) >= PER_FEED:
             break
@@ -231,7 +269,11 @@ def build_news(force=False):
     def work(job):
         url, cat, src = job
         try:
-            return ("ok", url, cat, src, parse_feed(http_get(url, timeout=8), cat, src))
+            items = parse_feed(http_get(url, timeout=8), cat, src)
+            only = FEED_ONLY.get(url)
+            if only:
+                items = [i for i in items if only.search(i["link"])]
+            return ("ok", url, cat, src, items)
         except Exception as exc:
             return ("ko", url, cat, src, "%s: %s" % (type(exc).__name__, exc))
 
@@ -298,6 +340,88 @@ def build_news(force=False):
     # occhiello+immagine per le prime card di ogni sezione (subito), il resto in background
     first = [it for c, v in by_cat.items() for it in v[:3]]
     enrich(payload, urgent=first, deadline=7.0)
+    return payload
+
+
+def build_regioni(force=False, per=PER_REGIONE):
+    """Le 20 edizioni regionali, una dopo l'altra in parallelo. Snapshot a se': la home
+    non deve pagare 20 feed in piu' per mostrarsi, e la vista Regione si scorda in cache.
+
+    La cache e' separata per lunghezza dell'elenco: `per=12` (le pagine statiche) non deve
+    sovrascrivere lo snapshot da 6 che vede l'app, e viceversa."""
+    key = "regioni" if per == PER_REGIONE else "regioni:%d" % per
+    if not force:
+        hit = cache_get(key, NEWS_TTL)
+        if hit:
+            return hit
+
+    bag = {}
+
+    def work(reg, url, src):
+        try:
+            return ("ok", parse_feed(http_get(url, timeout=9), "regione", src))
+        except Exception as exc:
+            return ("ko", "%s: %s" % (type(exc).__name__, exc))
+
+    def runner(job):
+        r = work(*job)
+        with _lock:
+            bag[job[0]] = r
+
+    threads = []
+    for job in REGIONI:
+        t = threading.Thread(target=runner, args=(job,), daemon=True)
+        t.start()
+        threads.append(t)
+    for t in threads:
+        t.join(timeout=12)
+
+    now = time.time()
+    regioni, errors = [], []
+    for reg, url, src in REGIONI:
+        res = bag.get(reg)
+        if res is None:
+            errors.append({"feed": url, "regione": reg, "error": "timeout del feed"})
+            regioni.append({"regione": reg, "source": src, "items": []})
+            continue
+        if res[0] == "ko":
+            errors.append({"feed": url, "regione": reg, "error": res[1][:150]})
+            regioni.append({"regione": reg, "source": src, "items": []})
+            continue
+        seen, kept = set(), []
+        for it in res[1]:
+            if it["ts"] and now - it["ts"] > MAX_AGE:
+                continue
+            k = it["link"].split("?")[0].rstrip("/")
+            if k in seen:
+                continue                                  # lo stesso articolo pubblicato due volte
+            seen.add(k)
+            it["cat"] = "regione"
+            it["regione"] = reg
+            it["lang"] = "it"                              # le edizioni regionali sono gia' italiane
+            it["id"] = abs(hash("r" + k)) % 10**9
+            it["img"] = ""                                 # niente enrich: 120 fetch per due miniature
+            it["age_min"] = int(max(0, (now - (it["ts"] or now)) / 60))
+            it["mins"] = it["age_min"]
+            kept.append(it)
+            if len(kept) >= per:
+                break
+        kept.sort(key=lambda x: x["mins"])
+        regioni.append({"regione": reg, "source": src, "items": kept})
+
+    payload = {
+        "generated": now,
+        "interval_min": NEWS_TTL // 60,
+        "per": per,
+        "total": sum(len(x["items"]) for x in regioni),
+        "regioni": regioni,
+        "vuote": [x["regione"] for x in regioni if not x["items"]],
+        "feeds_ok": len(REGIONI) - len(errors),
+        "feeds_total": len(REGIONI),
+        "errors": errors,
+        "img_proxy": True,
+    }
+    cache_put(key, payload)
     return payload
 
 
@@ -631,11 +755,14 @@ class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         """I riepiloghi generati vivono in public/: anche in modalità locale vanno trovati."""
         rel = urllib.parse.urlparse(path).path.strip("/").rstrip("/")
-        if rel.startswith("riepilogo"):
+        # /regione/veneto/ e /regioni/ sono file veri public/: senza questo rimando il deep
+        # link delle pagine regionali sarebbe un 404 in anteprima e funzionerebbe solo online
+        if rel.startswith(("riepilogo", "regione/", "regioni")):
             cand = os.path.join(ROOT, "public", *rel.split("/")) if rel else os.path.join(ROOT, "public")
             if os.path.isdir(cand):
                 cand = os.path.join(cand, "index.html")
-            return cand
+            if os.path.exists(cand) or rel.startswith("riepilogo"):
+                return cand
         return super().translate_path(path)
 
     def send_head(self):
@@ -678,6 +805,19 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as exc:
                 return self._json({"error": "feed non raggiungibili: %s" % str(exc)[:180],
                                    "items": []}, 502)
+        if path == "/api/regioni":
+            # ?per=12: le pagine statiche vogliono un elenco piu' lungo di quello della home
+            try:
+                per_chiesto = int(qs.get("per", ["0"])[0] or 0)
+            except ValueError:
+                per_chiesto = 0
+            # 0 (o assente, o scritto male) vuol dire "la vista dell'app": PER_REGIONE
+            per = min(20, max(1, per_chiesto)) if per_chiesto > 0 else PER_REGIONE
+            try:
+                return self._json(build_regioni(force, per))
+            except Exception as exc:
+                return self._json({"error": "edizioni regionali non raggiungibili: %s" % str(exc)[:180],
+                                   "regioni": [], "total": 0}, 502)
         if path == "/api/article":
             if not rate_ok(self.client_address[0], RATE_ARTICLE):
                 return self._json({"error": "troppe richieste, riprova tra un minuto"}, 429)
@@ -720,7 +860,8 @@ def refresher():
     """Ogni REFRESH_MIN minuti aggiorna feed e meteo: la home è sempre istantanea."""
     while True:
         time.sleep(NEWS_TTL)
-        for fn, nome in ((lambda: build_news(True), "news"), (lambda: get_weather(True), "meteo")):
+        for fn, nome in ((lambda: build_news(True), "news"), (lambda: build_regioni(True), "regioni"),
+                          (lambda: get_weather(True), "meteo")):
             try:
                 fn()
                 print("refresh %s ok" % nome, flush=True)

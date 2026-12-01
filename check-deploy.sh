@@ -40,6 +40,7 @@ echo
 echo "[2] netlify.toml coerente"
 grep -q 'publish *= *"public"' netlify.toml && pass "publish = \"public\"" || fail "publish directory non impostata su public"
 grep -q 'build-seo.mjs' netlify.toml && pass "build command rigenera il prerender SEO (le pagine indicizzate non invecchiano)" || skip "build command non rigenera il prerender: ok se pubblichi via CLI, meno bene via Git"
+grep -q 'build-regioni.mjs' netlify.toml && pass "build command rigenera anche le 20 pagine regionali (altrimenti invecchiano a ogni settimana)" || fail "netlify.toml non rigenera le pagine regionali: in una deploy da Git resterebbero vecchie"
 grep -q 'directory *= *"netlify/functions"' netlify.toml && pass "directory funzioni = netlify/functions" || fail "directory funzioni mancante"
 grep -q 'NODE_VERSION' netlify.toml && pass "NODE_VERSION dichiarato in [build.environment]" || fail "NODE_VERSION mancante: le funzioni .mjs girerebbero sul Node di default"
 [ -f public/_headers ] && grep -q '^/api/\*' public/_headers && pass "public/_headers presente con la regola /api/* (funziona anche nei deploy senza build)" || fail "manca public/_headers (o la regola /api/*): in un deploy senza --build non avresti Cache-Control"
@@ -61,11 +62,104 @@ echo
 echo "[3] public/ allineata al sorgente (altrimenti pubblichi una versione vecchia)"
 # public/index.html = index.html + blocchi generati da build-seo.mjs: si confronta DOPO averli tolti
 strip(){ sed -e '/<!--SEO:BEGIN-->/,/<!--SEO:END-->/d' -e '/<!--SSR:BEGIN-->/,/<!--SSR:END-->/d' "$1"; }
+strip2(){ sed -e '/<!--SEO:BEGIN-->/,/<!--SEO:END-->/d' -e '/<!--SSR:BEGIN-->/,/<!--SSR:END-->/d' \
+               -e '/<title>/d' -e '/<meta name="description" content=/d' "$1"; }
 if cmp -s <(strip index.html) <(strip public/index.html); then pass "public/index.html = index.html + blocchi generati (nessuna parte vecchia)"
 else fail "index.html e public/index.html divergono: lancia ./sync.sh"; fi
 grep -q 'id="reader"' public/index.html && pass "nel pubblico c'è il lettore dell'articolo" || fail "pubblico senza lettore"
 
 echo
+echo "[2b] le pagine regionali indicizzate (public/regione/<regione>/)"
+if [ -d public/regione ]; then
+  nr=$(find public/regione -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+  [ "$nr" -eq 20 ] && pass "$nr pagine regione generate (una per regione)" || fail "pagine regione: $nr su 20 (lancia ./sync.sh)"
+  [ -f public/regioni/index.html ] && pass "hub /regioni/ presente (è da lì che Google le scopre)" || fail "manca public/regioni/index.html: le 20 pagine sarebbero isole"
+  grep -q 'href="/regioni/"' public/index.html && pass "la home rimanda a /regioni/ nel blocco crawlable" || fail "la home non linka /regioni/: le pagine regionali restano senza passaggi di autorevolezza"
+  # le url regionali sono di tre tipi: la pagina live, l'indice dei giorni, le pagine datate
+  N_GG=$(find public/regione -mindepth 2 -maxdepth 2 -type d -regextype posix-extended \
+            -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' 2>/dev/null | wc -l | tr -d ' ')
+  N_AR=$(find public/regione -mindepth 3 -maxdepth 3 -name index.html -path '*/archivio/*' 2>/dev/null | wc -l | tr -d ' ')
+  ns=$(grep -c "<loc>[^<]*/regione/[a-z0-9-]*/</loc>" public/sitemap.xml 2>/dev/null || true)
+  [ "${ns:-0}" -eq 20 ] && pass "sitemap.xml: le 20 pagine live + hub${N_GG:+ + $N_GG datate + $N_AR indici}" \
+    || fail "sitemap.xml: solo $ns pagine live regionali su 20 (./sync.sh)"
+  nd=$(grep -c "<loc>[^<]*/regione/[a-z0-9-]*/[0-9][0-9][0-9][0-9]-" public/sitemap.xml 2>/dev/null || true)
+  if [ "${N_GG:-0}" -gt 0 ]; then
+    [ "${nd:-0}" -eq "$N_GG" ] && pass "sitemap.xml: tutte le $N_GG pagine datate sono annunciate" \
+      || fail "sitemap.xml: $nd url datate su $N_GG pagine (./sync.sh, o file senza annuncio)"
+  fi
+  # una pagina vecchia tradisce solo se la confronti con il sorgente: i blocchi generati si tolgono,
+  # e title/description sono diversi PER DESIGNIO (uno per regione), quindi si escludono dal confronto
+  stale=0
+  for d in public/regione/*/; do
+    cmp -s <(strip2 index.html) <(strip2 "$d/index.html") || stale=$((stale+1))
+  done
+  [ "$stale" -eq 0 ] && pass "le 20 pagine = app + blocchi, nessuna parte vecchia" \
+    || fail "$stale pagine regionali su 20 non sono allineate a index.html: lancia ./sync.sh"
+  deboli=""
+  for d in public/regione/*/; do
+    n=$(grep -c 'rel="noopener nofollow"' "$d/index.html" 2>/dev/null || echo 0)
+    c=$(basename "$d")
+    grep -q "rel=\"canonical\" href=\"[^\"]*/regione/$c/\"" "$d/index.html" || deboli="$deboli $c(senza-canonical)"
+    [ "$n" -ge 3 ] || deboli="$deboli $c($n link)"
+  done
+  [ -z "$deboli" ] && pass "ogni pagina ha il suo canonical e almeno 3 link all'articolo" || fail "pagine regionali da rivedere:$deboli"
+  ldout=$(python3 - "$PWD" <<'PYEOF' 2>&1
+import json, os, re, sys
+root = sys.argv[1]
+cattivi = []
+for cart in sorted(os.listdir(os.path.join(root, "public", "regione"))):
+    f = os.path.join(root, "public", "regione", cart, "index.html")
+    try:
+        h = open(f, encoding="utf-8", errors="ignore").read()
+        ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))
+        kinds = [o.get("@type") for o in ld]
+        n = ld[0].get("mainEntity", {}).get("numberOfItems", 0)
+        luogo = ld[0].get("spatialCoverage", {}).get("name", "")
+        if "CollectionPage" not in kinds or "BreadcrumbList" not in kinds or n < 3 or not luogo:
+            cattivi.append(cart + " ld:" + str(kinds) + "/" + str(n))
+    except Exception as e:
+        cattivi.append(cart + " " + type(e).__name__)
+print("OK" if not cattivi else "KO " + " ".join(cattivi[:4]))
+PYEOF
+)
+  case "$ldout" in
+    OK*) pass "JSON-LD delle 20 pagine: CollectionPage + BreadcrumbList + ≥3 voci, si legge" ;;
+    "")  skip "python3 non disponibile: salto la verifica del JSON-LD regionale" ;;
+    *)   fail "JSON-LD regionale non valido: $ldout" ;;
+  esac
+else
+  skip "public/regione/ non esiste: le pagine regionali non sono state generate (./sync.sh)"
+fi
+
+echo
+echo
+echo "[2c] archivio per giorno (/regione/<regione>/<data>/)"
+if [ -f public/regioni/archivio.json ]; then
+  n_stat=$(python3 -c "
+import json;a=json.load(open('public/regioni/archivio.json'))
+print('%d regioni, %d giorni-notizia' % (len(a['regioni']), sum(len(v) for r in a['regioni'].values() for v in r['giorni'].values())))
+" 2>/dev/null || echo "stato presente")
+  pass "public/regioni/archivio.json ($(wc -c < public/regioni/archivio.json | tr -d ' ') byte · $n_stat)"
+  # la verifica la fa lo stesso codice che scrive le pagine: due verifiche diverse divergono
+  if out=$(timeout 150 node build-regioni.mjs --verifica --out public 2>&1); then
+    pass "${out#build-regioni: }"
+  else
+    fail "archivio incoerente: $(echo "$out" | sed -e 's/^ *//' -e 's/^.*✗ //' -e '/^build-regioni:/d' | paste -sd ';' - | cut -c1-280)"
+  fi
+  # le pagine datate NON si committano: 140+ file faranno fallire il caricamento da web di GitHub
+  datate=$(git ls-files public/regione 2>/dev/null | grep -c 'regione/[a-z0-9-]*/[0-9][0-9][0-9][0-9]-' || true)
+  su_disco=$(find public/regione -mindepth 2 -maxdepth 2 -type d -regextype posix-extended -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}' 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$datate" = 0 ]; then pass "nessuna pagina datata committata (le genera la CI; su disco ora: $su_disco)"
+  else fail "$datate pagine datate committate: dovrebbero stare in .gitignore, o il caricamento da web di GitHub si ferma a 100"; fi
+  tot=$(git ls-files 2>/dev/null | wc -l | tr -d ' ')
+  if [ -n "$tot" ] && [ "$tot" -gt 0 ] 2>/dev/null; then
+    if [ "$tot" -le 95 ]; then pass "repo: $tot file, sotto il limite di 100 del caricamento da web di GitHub"
+    else fail "repo: $tot file, sopra il limite di 100 di GitHub: la caricazione da web si ferma a metà"; fi
+  fi
+else
+  skip "public/regioni/archivio.json non c'è: lancia ./sync.sh (le pagine datate non sono ancora generate)"
+fi
+
 echo "[3b] SEO: contenuto crawlable e file di discovery"
 SSR=$(sed -n '/<!--SSR:BEGIN-->/,/<!--SSR:END-->/p' public/index.html)
 N=$(printf '%s' "$SSR" | grep -o 'href="http' | wc -l | tr -d ' ')
@@ -84,17 +178,57 @@ if [ "$N_ED" = 0 ]; then
 else
   [ -f public/riepilogo/index.html ] && pass "archivio riepiloghi presente (public/riepilogo/index.html)" || fail "manca public/riepilogo/index.html: lancia ./sync.sh"
   N_PUB=$(find public/riepilogo -name index.html 2>/dev/null | wc -l | tr -d ' ')
-  [ "$N_PUB" = "$((N_ED + 1))" ] && pass "pubblicate $N_PUB pagine ($N_ED edizioni + archivio)" || fail "disallineato: $N_ED edizioni sorgente ma $N_PUB pagine in public/riepilogo (./sync.sh?)"
+  # le pagine dei giorni non sono piu' solo quelle scritte a mano: la rassegna automatica ne
+  # genera una al giorno (e ne pota una fuori dalla finestra a ogni build). Il conto quindi non
+  # puo' piu' essere "edizioni sorgente + 1": si legge da edizioni.json, che e' cio' che la home
+  # e la sitemap usano come elenco. Se anche qui si contasse a mano, il check sarebbe un secondo
+  # elenco da tenere aggiornato: la prima cosa che si dimentica.
+  N_EDIZ=""
+  if [ -f public/riepilogo/edizioni.json ] && [ -n "$NODE" ]; then
+    N_EDIZ=$("$NODE" -e 'const j=JSON.parse(require("fs").readFileSync("public/riepilogo/edizioni.json","utf8"));console.log(j.length)' 2>/dev/null || true)
+  fi
+  if [ -n "$N_EDIZ" ] && [ "$N_EDIZ" != 0 ]; then
+    [ "$N_PUB" = "$((N_EDIZ + 1))" ]       && pass "pubblicate $N_PUB pagine ($N_EDIZ edizioni in edizioni.json + archivio)"       || fail "disallineato: $N_EDIZ edizioni in edizioni.json ma $N_PUB pagine in public/riepilogo (./sync.sh?)"
+  else
+    [ "$N_PUB" = "$((N_ED + 1))" ] && pass "pubblicate $N_PUB pagine ($N_ED edizioni + archivio)" || fail "disallineato: $N_ED edizioni sorgente ma $N_PUB pagine in public/riepilogo (./sync.sh?)"
+  fi
+  # lo stato della rassegna va committato: e' l'unico posto dove i giorni gia' pubblicati
+  # sopravvivono a una build che non riesce a leggere il sito
+  [ -f public/riepilogo/giorni.json ]     && pass "lo stato della rassegna c'e' (public/riepilogo/giorni.json: i giorni non si perdono)"     || fail "manca public/riepilogo/giorni.json: senza, ogni build riparte da zero e le pagine dei giorni si accorciano"
   grep -q 'href="/riepilogo/"' public/index.html && pass "la home punta ai riepiloghi (link visibile nell'header)" || fail "nella home non c'è il link /riepilogo/"
   N_LOC=$(grep -c '<loc>' public/sitemap.xml | tr -d ' ')
-  [ "$N_LOC" = "$((N_ED + 1))" ] && pass "sitemap: $N_LOC url ($N_ED riepiloghi + home)" || fail "sitemap: $N_LOC url, attesi $((N_ED + 1))"
+  # il conteggio non si scrive a mano: le url attese sono home + edizioni + (hub + le pagine
+  # realmente generate). Se ne mancano, la sezione [2b] dice quante
+  N_REG=0
+  if [ -d public/regione ]; then
+    N_REG=$(( $(find public/regione -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ') + 1 ))
+    N_REG=$(( N_REG + ${N_GG:-0} + ${N_AR:-0} ))     # le pagine datate e i loro indici
+  fi
+  ATTESI=$(( 1 + N_PUB + N_REG ))   # home + (archivio + i giorni scritti a disco) + le regioni
+  if [ "$N_REG" = 0 ]; then
+    [ "$N_LOC" = "$((N_PUB + 1))" ] && pass "sitemap: $N_LOC url ($N_PUB riepiloghi + home)" || fail "sitemap: $N_LOC url, attesi $((N_PUB + 1))"
+  else
+    [ "$N_LOC" = "$ATTESI" ] && pass "sitemap: $N_LOC url (home + $N_PUB pagine riepilogo + $N_REG pagine regioni)" \
+      || fail "sitemap: $N_LOC url, attesi $ATTESI (home + $N_PUB riepiloghi + $N_REG regioni)"
+  fi
   for f in public/riepilogo/[0-9]*/index.html; do
     [ -e "$f" ] || continue
     d=$(basename "$(dirname "$f")")
     ln=$(grep -o 'href="http' "$f" | wc -l | tr -d ' ')
     [ "$ln" -ge 5 ] && pass "edizione $d: $ln link verso le testate" || fail "edizione $d: solo $ln link (servono le fonti citate)"
     grep -q "rel=\"canonical\" href=\"https://mondo-live.netlify.app/riepilogo/$d/\"" "$f" && pass "edizione $d: canonical corretto" || fail "edizione $d: canonical mancante o sbagliato"
-    grep -q 'NewsArticle' "$f" && grep -q 'datePublished' "$f" && pass "edizione $d: JSON-LD NewsArticle con data" || fail "edizione $d: mancano i dati strutturati"
+    # un'edizione scritta a mano e' un articolo (NewsArticle); una rassegna automatica e' una
+    # raccolta di titoli altrui: spacciandola per NewsArticle diremmo a Google che un nostro
+    # articolo ha 133 titoli di altre testate. Quindi il tipo giusto dipende da chi l'ha scritta.
+    if [ -f public/riepilogo/edizioni.json ] && [ -n "$NODE" ]; then
+      AUTO=$("$NODE" -e "const j=JSON.parse(require('fs').readFileSync('public/riepilogo/edizioni.json','utf8'));const e=j.find(x=>x.data==='$d');console.log(e&&e.auto?1:0)" 2>/dev/null || echo 0)
+    fi
+    if [ "${AUTO:-0}" = 1 ]; then
+      grep -q 'CollectionPage' "$f" && grep -q 'ItemList' "$f"         && pass "rassegna $d: JSON-LD CollectionPage con ItemList (non spacciata per nostro articolo)"         || fail "rassegna $d: mancano CollectionPage/ItemList nei dati strutturati"
+      grep -qi 'rassegna automatica' "$f"         && pass "rassegna $d: la pagina dice da se' che e' generata"         || fail "rassegna $d: non c'e' nessuna scritta che la dichiara automatica (non va bene spacciarla per nostra)"
+    else
+      grep -q 'NewsArticle' "$f" && grep -q 'datePublished' "$f" && pass "edizione $d: JSON-LD NewsArticle con data" || fail "edizione $d: mancano i dati strutturati"
+    fi
   done
 fi
 
@@ -181,6 +315,20 @@ console.log((n.items||[]).length+' '+(Object.keys(n.counts||{})).length+' '+(n.f
     if [ "${1:-0}" -gt 40 ]; then pass "/api/news → $1 notizie, $2 sezioni, feed $3"
     else skip "/api/news ha dato ${1:-0} notizie: rete dei feed lenta o bloccata da questo IP (su Netlify cambia, riprova fra 20 min)"; fi
     pass "guardia SSRF attiva (127.0.0.1 respinto) · /api/health → ${4:-?}"
+    outR=$(run 90 "$NODE" --input-type=module -e "
+const api=(await import('$PWD/netlify/functions/api.mjs')).default;
+const r=await api(new Request('https://x.netlify.app/api/regioni'),{waitUntil:p=>p});
+const j=await r.json();
+if(!Array.isArray(j.regioni)) throw new Error('payload senza regioni: ' + (j.error || '?'));
+console.log((j.total||0)+' '+(j.regioni||[]).length+' '+(j.feeds_ok||0)+'/'+(j.feeds_total||0)+' '+r.status);
+" 2>&1)
+    if [ $? -eq 0 ]; then
+      set -- $outR
+      if [ "${2:-0}" -ge 20 ] && [ "${1:-0}" -gt 40 ]; then pass "/api/regioni → $1 notizie da $2 regioni, feed $3"
+      else skip "/api/regioni: ${1:-0} notizie in ${2:-0} regioni (feed regionali lenti da questo IP, su Netlify cambiano)"; fi
+    else
+      fail "/api/regioni non parte: $(echo \"$outR\" | head -1 | cut -c1-120)"
+    fi
   else
     fail "runtime funzioni: $out"
   fi
@@ -195,6 +343,32 @@ if have git && [ -d .git ]; then
   [ "$n_tracked" -ge 15 ] && pass "git: $n_tracked file tracciati" || fail "git: solo $n_tracked file tracciati → \`git add -A\` (manca qualcosa)"
   if git ls-files | grep -q '^node_modules/'; then fail "node_modules committata: toglierla dal repo"; else pass "nessuna dipendenza npm nel repo: build istantanea"; fi
   if [ -f .gitignore ] && grep -q '\.netlify' .gitignore; then pass ".gitignore esclude .netlify/"; else fail ".gitignore assente o senza .netlify/"; fi
+  # Il guasto che ci ha già fregati due volte: un modulo che i generatori importano, presente qui
+  # e ASSENTE dal repository. Su GitHub la build cade su `import`, e il `|| true` in netlify.toml
+  # lo nasconde: la deploy è verde e le pagine dei giorni non arrivano mai.
+  if [ -n "$NODE" ]; then
+    IMP=$("$NODE" -e '
+      const fs=require("fs"), path=require("path");
+      const fonti=["build-riepilogo.mjs","build-seo.mjs","build-regioni.mjs","netlify/functions/api.mjs","netlify/functions/refresh.mjs"];
+      const out=new Set();
+      for (const f of fonti) {
+        if (!fs.existsSync(f)) continue;
+        for (const m of fs.readFileSync(f,"utf8").matchAll(/from\s+"(\.[^"]+)"/g)) {
+          const p=path.normalize(path.join(path.dirname(f), m[1]));
+          if (fs.existsSync(p)) out.add(p);
+        }
+      }
+      console.log([...out].sort().join("\n"));' 2>/dev/null || true)
+    if [ -n "$IMP" ]; then
+      NC=0
+      for f in $IMP; do
+        git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { NC=$((NC+1)); echo "      ✗ $f: importato dai generatori, ma non è nel repository"; }
+      done
+      [ "$NC" = 0 ] && pass "i $(( $(printf '%s\n' "$IMP" | wc -l | tr -d ' ') )) moduli importati dai generatori sono tutti committati"         || fail "$NC moduli importati non sono committati: su GitHub la build non li trova (e || true maschera il guasto)"
+    else
+      skip "import dei generatori non controllato (node non raggiungibile?)"
+    fi
+  fi
   if ! git diff --cached --quiet 2>/dev/null || ! git diff --quiet 2>/dev/null; then skip "ci sono modifiche non committate (le vediamo al passo github)"; else pass "working tree pulita"; fi
 else
   [ -d node_modules ] && [ -n "$(ls -A node_modules 2>/dev/null)" ] \
