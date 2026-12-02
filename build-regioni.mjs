@@ -25,11 +25,25 @@
 */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import {
+import { fileURLToPath, pathToFileURL } from "node:url";
+/* ── shim «percorsi piatti» (1° dicembre 2026) ─────────────────────────────────────
+   Il repository, adesso, ha i moduli condivisi IN RADICE e non in `shared/`: il caricamento da
+   web di GitHub appiattisce i percorsi dei file trascinati uno per uno, e le cartelle non sono
+   partite. Questo risolutore cerca prima la radice e poi `shared/`, così la build di GitHub
+   funziona col repo com'è. NON è una stranezza estetica: è il pezzo che toglie il guasto, e si
+   cancella quando `shared/` sarà di nuovo a posto (check-deploy.sh [7] te lo ricorda).
+   ─────────────────────────────────────────────────────────────────────────────── */
+const RADICE = path.dirname(fileURLToPath(import.meta.url));
+async function modulo(nome) {
+  for (const p of [path.join(RADICE, `${nome}.mjs`), path.join(RADICE, "shared", `${nome}.mjs`)]) {
+    if (fs.existsSync(p)) return import(pathToFileURL(p).href);
+  }
+  throw new Error(`manca ${nome}.mjs: né in radice né in shared/`);
+}
+const {
   compatta, unisciGiorni, unisciArchivi, potaFinestra, giorniDi, notizieDi,
   paginaGiorno, paginaArchivio, giornoDi, isGiorno
-} from "./shared/archivio-regioni.mjs";
+} = await modulo("archivio-regioni");
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -95,7 +109,7 @@ async function snapshot() {
     return r.json();
   }
   if (SNAP) return JSON.parse(fs.readFileSync(SNAP, "utf8"));
-  const core = await import("./shared/news-core.mjs");
+  const core = await modulo("news-core");
   return core.buildRegioni({ per: PER });
 }
 
@@ -492,6 +506,44 @@ if (!NO_SITEMAP) {
   }
 }
 
+// -------- /api/regioni in copertura statica --------------------------------------------
+// Le pagine /regione/<slug>/ nascono qui, ma l'app in pagina chiede anche i dati freschi a
+// /api/regioni, che è una Netlify Function in netlify/functions/. Se quella copia nel repo è
+// vecchia (nessuna rotta "regioni") la funzione risponde 404 e la scheda regioni resta vuota.
+// Qui non possiamo scrivere in quella cartella (chi pubblica da web appiattisce tutto in radice),
+// però possiamo lasciare nella cartella pubblicata lo snapshot già costruito, con un _redirects
+// che porta /api/regioni lì: la riscrittura statica è valutata prima della funzione, quindi
+// funziona anche col codice vecchio, e sparisce da sola quando la funzione sarà aggiornata.
+let copertura = "non scritta";
+const MARCATORE = "# mondo-live: copertura statica di /api/regioni";
+const pFunz = path.join("netlify", "functions", "api.mjs");
+let funzioneViva = false;
+try {
+  const f = fs.readFileSync(pFunz, "utf8");
+  // "regioni" da sola non basta: la parola compare nei commenti. La rotta c'è solo se il file
+  // importa buildRegioni, che è la funzione che costruisce le 20 edizioni.
+  funzioneViva = /\bbuildRegioni\b/.test(f);
+} catch {}
+const pDati = path.join(OUT, "api", "regioni.json");
+const pRed = path.join(OUT, "_redirects");
+let red = fs.existsSync(pRed) ? fs.readFileSync(pRed, "utf8") : "";
+const vecchio = red.indexOf(MARCATORE);
+if (vecchio >= 0) red = red.slice(0, vecchio).replace(/\s*$/, "\n");
+if (funzioneViva) {
+  // la funzione c'è: la copertura non serve, si toglie (e il json resta inerte, nessuno lo chiede)
+  // si toglie la nostra riga, e se non restava altro si toglie il file: un _redirects vuoto
+  // committato farebbe credere che ci siano regole di reindirizzamento
+  if (red.trimEnd()) fs.writeFileSync(pRed, red.trimEnd() + "\n");
+  else if (fs.existsSync(pRed)) fs.unlinkSync(pRed);
+  copertura = "non necessaria (la funzione è aggiornata)";
+} else {
+  fs.mkdirSync(path.dirname(pDati), { recursive: true });
+  fs.writeFileSync(pDati, JSON.stringify({ ...snap, generato_statico: new Date(generato).toISOString(), fonte: "snapshot della build" }));
+  red = red.trimEnd() ? red.trimEnd() + "\n\n" : "";
+  fs.writeFileSync(pRed, red + `${MARCATORE}\n/api/regioni  /api/regioni.json  200\n`);
+  copertura = `${(fs.statSync(pDati).size / 1024).toFixed(0)} KB serviti da ${path.relative(".", pDati)}`;
+}
+
 const maxPer = Math.max(0, ...snap.regioni.map(r => (r.items || []).length));
 const ggTotali = Object.values(arch.regioni).reduce((s, rg) => s + Object.keys(rg.giorni).length, 0);
 console.log(`build-regioni: ${scritti} pagine + 1 hub in ${OUT}/regione/ · ${snap.total || 0} notizie ` +
@@ -500,5 +552,6 @@ console.log(`build-regioni: archivio ${ggTotali} giorni in ${Object.keys(arch.re
   `(${pagineGiorno} pagine datate + ${indiciArchivio} indici, finestra ${GIORNI} gg, max ${MAX_G} notizie/giorno)` +
   `${rimossi.length ? ` · ${rimossi.length} giorni usciti dalla finestra` : ""}` +
   `${fantasmiCancellati ? ` · ${fantasmiCancellati} cartelle obsolete rimosse` : ""} · ` +
+  `/api/regioni in pagina: ${copertura} · ` +
   `stato: ${archLive ? "unito con l'archivio pubblicato" : "solo locale (nessun archivio live recuperato)"}` +
   ` in ${path.relative(".", ARCH)} · ${SENZA_LINK ? "copia committata: SENZA link datati (li aggiunge la CI)" : "copia pubblicata: CON i link all'archivio"}`);

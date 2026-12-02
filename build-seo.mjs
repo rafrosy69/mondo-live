@@ -22,6 +22,21 @@
 */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+/* ── shim «percorsi piatti» (1° dicembre 2026) ─────────────────────────────────────
+   Il repository, adesso, ha i moduli condivisi IN RADICE e non in `shared/`: il caricamento da
+   web di GitHub appiattisce i percorsi dei file trascinati uno per uno, e le cartelle non sono
+   partite. Questo risolutore cerca prima la radice e poi `shared/`, così la build di GitHub
+   funziona col repo com'è. NON è una stranezza estetica: è il pezzo che toglie il guasto, e si
+   cancella quando `shared/` sarà di nuovo a posto (check-deploy.sh [7] te lo ricorda).
+   ─────────────────────────────────────────────────────────────────────────────── */
+const RADICE = path.dirname(fileURLToPath(import.meta.url));
+async function modulo(nome) {
+  for (const p of [path.join(RADICE, `${nome}.mjs`), path.join(RADICE, "shared", `${nome}.mjs`)]) {
+    if (fs.existsSync(p)) return import(pathToFileURL(p).href);
+  }
+  throw new Error(`manca ${nome}.mjs: né in radice né in shared/`);
+}
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -58,7 +73,7 @@ async function snapshot() {
     return r.json();
   }
   if (SNAP) return JSON.parse(fs.readFileSync(SNAP, "utf8"));
-  const core = await import("./shared/news-core.mjs");          // nessuna dipendenza npm
+  const core = await modulo("news-core");                      // nessuna dipendenza npm
   const snap = await core.buildNews({ enrich: false });
   await core.enrichSnapshot(snap, snap.items, 12000);
   return snap;
@@ -260,3 +275,22 @@ const links = (out.match(/SSR:BEGIN[\s\S]*?SSR:END/) || [""])[0].split('href="')
 console.log(`build-seo: public/index.html ${(out.length / 1024).toFixed(1)} KB (${links} link reali nel blocco crawlable)`);
 if (!NO_SITEMAP) console.log(`build-seo: public/sitemap.xml + public/feed.xml (${(snap.items || []).slice(0,50).length} voci RSS) · lastmod ${iso(snap.generated)}`);
 console.log(`build-seo: ${(snap.items || []).length} notizie · ${snap.feeds_ok || "?"}/${snap.feeds_total || "?"} feed · generato ${itTime(snap.generated)}`);
+
+/* Il workflow su GitHub ha ancora la riga con DUE generatori (deploy.yml non è stato aggiornato),
+   quindi le pagine regionali le inneschiamo di qui: è l'unico modo di averle senza toccare file
+   nascosti da web. `--senza-regioni` le salta (le chiama già ./sync.sh, e le chiamerà la
+   deploy.yml corretta: due volte sarebbe solo tempo sprecato). */
+if (!process.argv.includes("--senza-regioni")) {
+  const qui = path.join(path.dirname(fileURLToPath(import.meta.url)), "build-regioni.mjs");
+  if (fs.existsSync(qui)) {
+    const args = [qui, "--out", OUT, "--site", SITE];
+    // lo snapshot di /api/news NON è quello regionale: si passa solo se è un URL da riscrivere,
+    // perché build-regioni si aspetta regioni[], non items[] (un file locale andrebbe riletto
+    // dalla fonte giusta, e allora è meglio che se lo vada a prendere da sé)
+    if (SNAP && /^https?:/i.test(SNAP) && /api\/news/.test(SNAP)) args.push("--snap", SNAP.replace(/api\/news/, "api/regioni"));
+    try {
+      const { execFileSync } = await import("node:child_process");
+      execFileSync(process.execPath, args, { stdio: "inherit" });
+    } catch (e) { console.log("build-seo: pagine regionali non generate (" + String(e.message).split("\n")[0] + ")"); }
+  }
+}

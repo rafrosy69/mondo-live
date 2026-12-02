@@ -34,11 +34,26 @@
 */
 import fs from "node:fs";
 import path from "node:path";
-import { giornoDi, generato_di, isoRoma, isGiorno } from "./shared/archivio-regioni.mjs";
-import {
+import { fileURLToPath, pathToFileURL } from "node:url";
+/* ── shim «percorsi piatti» (1° dicembre 2026) ─────────────────────────────────────
+   Il repository, adesso, ha i moduli condivisi IN RADICE e non in `shared/`: il caricamento da
+   web di GitHub appiattisce i percorsi dei file trascinati uno per uno, e le cartelle non sono
+   partite. Questo risolutore cerca prima la radice e poi `shared/`, così la build di GitHub
+   funziona col repo com'è. NON è una stranezza estetica: è il pezzo che toglie il guasto, e si
+   cancella quando `shared/` sarà di nuovo a posto (check-deploy.sh [7] te lo ricorda).
+   ─────────────────────────────────────────────────────────────────────────────── */
+const RADICE = path.dirname(fileURLToPath(import.meta.url));
+async function modulo(nome) {
+  for (const p of [path.join(RADICE, `${nome}.mjs`), path.join(RADICE, "shared", `${nome}.mjs`)]) {
+    if (fs.existsSync(p)) return import(pathToFileURL(p).href);
+  }
+  throw new Error(`manca ${nome}.mjs: né in radice né in shared/`);
+}
+const { giornoDi, generato_di, isoRoma, isGiorno } = await modulo("archivio-regioni");
+const {
   raggruppa, comprimere, unisciGiornate, potaGiorni, giorniDiRassegna, numeriGiorno,
   componi, vuoto, FINESTRA, MAX_PER_GIORNO, MAX_TEMI, VERSIONE, etichetta, linkBuono
-} from "./shared/rassegna.mjs";
+} = await modulo("rassegna");
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -70,13 +85,18 @@ const iso = d => `${d}T21:00:00+01:00`;      // ora di chiusura giornata: coeren
 const pretty = d => { try { return new Date(d + "T12:00:00Z").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch { return d; } };
 
 function load() {
-  if (!fs.existsSync(DIR_ED)) return [];
-  return fs.readdirSync(DIR_ED).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => {
-    const j = JSON.parse(fs.readFileSync(path.join(DIR_ED, f), "utf8"));
-    if (!j.data || !Array.isArray(j.temi)) throw new Error(`${f}: servono "data" e "temi"[]`);
-    if (j.data !== f.slice(0, 10)) throw new Error(`${f}: "data"="${j.data}" non coincide col nome del file`);
-    return j;
-  }).sort((a, b) => b.data.localeCompare(a.data));
+  // `riepiloghi/` è la casa giusta; si accetta anche la copia in radice (shim dei percorsi)
+  const giorni = new Map();
+  for (const dir of [DIR_ED, "."]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) {
+      const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+      if (!j.data || !Array.isArray(j.temi)) throw new Error(`${f}: servono "data" e "temi"[]`);
+      if (j.data !== f.slice(0, 10)) throw new Error(`${f}: "data"="${j.data}" non coincide col nome del file`);
+      if (!giorni.has(j.data)) giorni.set(j.data, j);     // la copia in riepiloghi/ vince
+    }
+  }
+  return [...giorni.values()].sort((a, b) => b.data.localeCompare(a.data));
 }
 
 const CSS = `
@@ -309,7 +329,7 @@ async function snapshot() {
   // non rispondono (sandbox senza rete, rate limit) è meglio lo snapshot di 20 minuti fa che
   // niente, ma non deve più vincere lui.
   try {
-    const core = await import("./shared/news-core.mjs");
+    const core = await modulo("news-core");
     const n = await core.buildNews({ enrich: false });
     if (n && Array.isArray(n.items) && n.items.length) return n
   } catch { /* i feed non hanno risposto: si prova con il sito */ }
