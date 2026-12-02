@@ -515,34 +515,26 @@ if (!NO_SITEMAP) {
 // che porta /api/regioni lì: la riscrittura statica è valutata prima della funzione, quindi
 // funziona anche col codice vecchio, e sparisce da sola quando la funzione sarà aggiornata.
 let copertura = "non scritta";
-const MARCATORE = "# mondo-live: copertura statica di /api/regioni";
-const pFunz = path.join("netlify", "functions", "api.mjs");
-let funzioneViva = false;
+// -------- /regioni/dati.json: i dati che l'app chiede, in copia statica -------------------
+// La scheda regioni dell'app chiama /api/regioni, che e' una Netlify Function in
+// netlify/functions/. Se la copia pubblicata di quel file e' vecchia la rotta non esiste e
+// arriva un 404; e uno _redirects non la scavalca, perche' le funzioni sono valutate prima
+// delle riscritture statiche. Qui non possiamo scrivere in quella cartella (chi pubblica da
+// web appiattisce tutto in radice), quindi lasciamo lo snapshot dove non puo' sbagliare: un
+// file statico. L'app lo chiede solo in seconda battuta, e lo dichiara in pagina
+// ("edizione locale in archivio"): piu' onesto di una barra vuota o di un errore secco.
+const pDati = path.join(OUT, "regioni", "dati.json");
 try {
-  const f = fs.readFileSync(pFunz, "utf8");
-  // "regioni" da sola non basta: la parola compare nei commenti. La rotta c'è solo se il file
-  // importa buildRegioni, che è la funzione che costruisce le 20 edizioni.
-  funzioneViva = /\bbuildRegioni\b/.test(f);
-} catch {}
-const pDati = path.join(OUT, "api", "regioni.json");
-const pRed = path.join(OUT, "_redirects");
-let red = fs.existsSync(pRed) ? fs.readFileSync(pRed, "utf8") : "";
-const vecchio = red.indexOf(MARCATORE);
-if (vecchio >= 0) red = red.slice(0, vecchio).replace(/\s*$/, "\n");
-if (funzioneViva) {
-  // la funzione c'è: la copertura non serve, si toglie (e il json resta inerte, nessuno lo chiede)
-  // si toglie la nostra riga, e se non restava altro si toglie il file: un _redirects vuoto
-  // committato farebbe credere che ci siano regole di reindirizzamento
-  if (red.trimEnd()) fs.writeFileSync(pRed, red.trimEnd() + "\n");
-  else if (fs.existsSync(pRed)) fs.unlinkSync(pRed);
-  copertura = "non necessaria (la funzione è aggiornata)";
-} else {
   fs.mkdirSync(path.dirname(pDati), { recursive: true });
-  fs.writeFileSync(pDati, JSON.stringify({ ...snap, generato_statico: new Date(generato).toISOString(), fonte: "snapshot della build" }));
-  red = red.trimEnd() ? red.trimEnd() + "\n\n" : "";
-  fs.writeFileSync(pRed, red + `${MARCATORE}\n/api/regioni  /api/regioni.json  200\n`);
-  copertura = `${(fs.statSync(pDati).size / 1024).toFixed(0)} KB serviti da ${path.relative(".", pDati)}`;
-}
+  fs.writeFileSync(pDati, JSON.stringify({
+    ...snap,
+    // \`generato\` è in secondi (come tutto il resto del file: itTime li moltiplica), quindi
+    // anche qui va moltiplicato: senza è il 1970
+    generato_dalla_build: new Date((generato | 0) * 1000).toISOString(),
+    fonte: "snapshot costruito dalla pubblicazione, non la diretta",
+  }));
+  copertura = `${(fs.statSync(pDati).size / 1024).toFixed(0)} KB in ${path.relative(".", pDati)}`;
+} catch (e) { copertura = `scrittura fallita (${e.message})`; }
 
 const maxPer = Math.max(0, ...snap.regioni.map(r => (r.items || []).length));
 const ggTotali = Object.values(arch.regioni).reduce((s, rg) => s + Object.keys(rg.giorni).length, 0);
@@ -552,6 +544,6 @@ console.log(`build-regioni: archivio ${ggTotali} giorni in ${Object.keys(arch.re
   `(${pagineGiorno} pagine datate + ${indiciArchivio} indici, finestra ${GIORNI} gg, max ${MAX_G} notizie/giorno)` +
   `${rimossi.length ? ` · ${rimossi.length} giorni usciti dalla finestra` : ""}` +
   `${fantasmiCancellati ? ` · ${fantasmiCancellati} cartelle obsolete rimosse` : ""} · ` +
-  `/api/regioni in pagina: ${copertura} · ` +
+  `dati in copertura per la scheda regioni: ${copertura} · ` +
   `stato: ${archLive ? "unito con l'archivio pubblicato" : "solo locale (nessun archivio live recuperato)"}` +
   ` in ${path.relative(".", ARCH)} · ${SENZA_LINK ? "copia committata: SENZA link datati (li aggiunge la CI)" : "copia pubblicata: CON i link all'archivio"}`);
