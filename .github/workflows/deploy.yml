@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    schedule:
+  schedule:
     - cron: "40 19 * * *"
 jobs:
   deploy:
